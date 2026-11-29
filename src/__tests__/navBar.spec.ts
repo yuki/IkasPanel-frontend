@@ -1,0 +1,106 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import NavBar from '@/components/main/navBar.vue'
+import { useAuthStore } from '@/stores/auth'
+import { initTheme } from '@/services/theme'
+
+describe('navegación del dashboard', () => {
+  let systemDark = false
+  let onSystemChange: () => void
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    const stored = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => stored.set(key, value),
+    })
+    systemDark = false
+    vi.stubGlobal('matchMedia', () => ({
+      get matches() {
+        return systemDark
+      },
+      addEventListener: (_event: string, callback: () => void) => {
+        onSystemChange = callback
+      },
+    }))
+    initTheme()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    document.documentElement.removeAttribute('data-bs-theme')
+  })
+
+  function mountNav() {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', name: 'dashboard', component: { template: '<div />' } },
+        { path: '/login', name: 'login', component: { template: '<div />' } },
+      ],
+    })
+    const auth = useAuthStore()
+    auth.user = { id: 1, name: 'Test', email: 'test@example.com', roles: [], permissions: [] }
+    return { wrapper: mount(NavBar, { global: { plugins: [router] } }), router, auth }
+  }
+
+  it('cambia y guarda el tema, y sigue el sistema cuando está seleccionado', async () => {
+    const { wrapper } = mountNav()
+    const themeMenu = wrapper.get('#theme').element.nextElementSibling
+    expect(themeMenu?.querySelectorAll('img')).toHaveLength(3)
+    const options = wrapper.findAll('#theme + .dropdown-menu button')
+    expect(document.documentElement.getAttribute('data-bs-theme')).toBe('light')
+    await options[1]!.trigger('click')
+    expect(window.localStorage.getItem('theme')).toBe('dark')
+    expect(document.documentElement.getAttribute('data-bs-theme')).toBe('dark')
+    expect(wrapper.get('#theme img').attributes('src')).toContain('moon-solid-full.svg')
+    await options[2]!.trigger('click')
+    expect(wrapper.get('#theme img').attributes('src')).toContain('circle-half-stroke-solid-full.svg')
+    expect(options[2]!.attributes('aria-pressed')).toBe('true')
+    systemDark = true
+    onSystemChange()
+    expect(document.documentElement.getAttribute('data-bs-theme')).toBe('dark')
+    await options[0]!.trigger('click')
+    onSystemChange()
+    expect(document.documentElement.getAttribute('data-bs-theme')).toBe('light')
+    expect(wrapper.get('#theme img').attributes('src')).toContain('sun-solid-full.svg')
+    wrapper.unmount()
+  })
+
+  it('restaura el tema guardado', () => {
+    window.localStorage.setItem('theme', 'dark')
+    initTheme()
+    const { wrapper } = mountNav()
+    expect(wrapper.get('#theme').text()).toContain('Oscuro')
+    expect(wrapper.get('#theme img').attributes('src')).toContain('moon-solid-full.svg')
+    expect(document.documentElement.getAttribute('data-bs-theme')).toBe('dark')
+    wrapper.unmount()
+  })
+
+  it('abre y cierra el desplegable de tema con Bootstrap', async () => {
+    await import('bootstrap/dist/js/bootstrap.bundle.min.js')
+    const { wrapper } = mountNav()
+    document.body.appendChild(wrapper.element)
+    await wrapper.get('#theme').trigger('click')
+    expect(wrapper.get('#theme + .dropdown-menu').classes()).toContain('show')
+    await wrapper.findAll('#theme + .dropdown-menu button')[1]!.trigger('click')
+    expect(wrapper.get('#theme + .dropdown-menu').classes()).not.toContain('show')
+    expect(wrapper.get('#theme').text()).toContain('Oscuro')
+    wrapper.unmount()
+  })
+
+  it('cierra sesión desde el menú de usuario y vuelve al login', async () => {
+    const { wrapper, router, auth } = mountNav()
+    const logout = vi.spyOn(auth, 'logout').mockResolvedValue()
+    await router.push('/')
+    await wrapper.get('summary').trigger('click')
+    await wrapper.get('.menu-item').trigger('click')
+    await flushPromises()
+    expect(logout).toHaveBeenCalledOnce()
+    expect(router.currentRoute.value.name).toBe('login')
+    wrapper.unmount()
+  })
+})

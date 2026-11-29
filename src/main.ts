@@ -1,12 +1,15 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import 'bootstrap/dist/css/bootstrap.min.css'
+import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 
 import App from './App.vue'
 import router from './router'
 import { setUnauthorizedHandler } from './services/api'
 import { useAuthStore } from './stores/auth'
+import { initTheme } from './services/theme'
 
+initTheme()
 const app = createApp(App)
 
 app.use(createPinia())

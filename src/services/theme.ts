@@ -1,0 +1,29 @@
+import { ref } from 'vue'
+
+export type Theme = 'system' | 'light' | 'dark'
+
+const theme = ref<Theme>('system')
+let systemTheme: MediaQueryList
+
+function applyTheme() {
+  const resolved = theme.value === 'system' ? (systemTheme.matches ? 'dark' : 'light') : theme.value
+  document.documentElement.setAttribute('data-bs-theme', resolved)
+}
+
+export function initTheme() {
+  const saved = window.localStorage.getItem('theme')
+  theme.value = saved === 'system' || saved === 'light' || saved === 'dark' ? saved : 'system'
+  systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
+  systemTheme.addEventListener('change', applyTheme)
+  applyTheme()
+}
+
+export function useTheme() {
+  function setTheme(value: Theme) {
+    theme.value = value
+    window.localStorage.setItem('theme', value)
+    applyTheme()
+  }
+
+  return { theme, setTheme }
+}
