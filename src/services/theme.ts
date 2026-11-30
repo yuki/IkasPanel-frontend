@@ -3,10 +3,12 @@ import { ref } from 'vue'
 export type Theme = 'system' | 'light' | 'dark'
 
 const theme = ref<Theme>('system')
+const resolvedTheme = ref<'light' | 'dark'>('light')
 let systemTheme: MediaQueryList
 
 function applyTheme() {
   const resolved = theme.value === 'system' ? (systemTheme.matches ? 'dark' : 'light') : theme.value
+  resolvedTheme.value = resolved
   document.documentElement.setAttribute('data-bs-theme', resolved)
 }
 
@@ -25,5 +27,5 @@ export function useTheme() {
     applyTheme()
   }
 
-  return { theme, setTheme }
+  return { theme, resolvedTheme, setTheme }
 }

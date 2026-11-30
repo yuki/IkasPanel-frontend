@@ -49,11 +49,10 @@ const navLinks: NavLink[] = [
 </script>
 
 <template>
-    <div class="sidebar border-end p-0 bg-body-tertiary">
-        <div class="offcanvas-md offcanvas-end bg-body-tertiary" tabindex="-1" id="sidebarMenu"
-            aria-labelledby="sidebarMenuLabel">
+    <div class="sidebar border-end col-lg-2 p-0 h-1em bg-body-tertiary">
+        <div class="offcanvas-lg offcanvas-start bg-body-tertiary" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
             <div class="offcanvas-header">
-                <h5 class="offcanvas-title" id="sidebarMenuLabel">Company name</h5> <button type="button"
+                <h5 class="offcanvas-title" id="sidebarMenuLabel">Admin - IkasPanel</h5> <button type="button"
                     class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu"
                     aria-label="Close"></button>
             </div>
@@ -83,25 +82,13 @@ const navLinks: NavLink[] = [
   height: 1rem;
 } */
 
-/*
- * Sidebar
- */
-
-.sidebar {
-  height: 100vh;
-  width: 250px;
-}
-/* @media (min-width: 768px) {
-  .sidebar .offcanvas-lg {
-    position: -webkit-sticky;
-    position: sticky;
-    top: 48px;
-  }
-  .navbar-search {
-    display: block;
+@media (min-width: 992px) {
+  .sidebar {
+    height: 100vh;
   }
 }
 
+/* 
 .sidebar .nav-link {
   font-size: .875rem;
   font-weight: 500;

@@ -6,8 +6,9 @@ import { useTheme } from '@/services/theme'
 
 const auth = useAuthStore()
 const router = useRouter()
-const { theme, setTheme } = useTheme()
+const { theme, resolvedTheme, setTheme } = useTheme()
 const userMenu = ref<HTMLDetailsElement | null>(null)
+const imageBase = `${import.meta.env.BASE_URL}img/`
 
 const themeOptions = {
   light: { label: 'Claro', icon: `${import.meta.env.BASE_URL}img/icons/sun-solid-full.svg` },
@@ -45,42 +46,63 @@ onUnmounted(() => {
 </script>
 
 <template>
-<header class="p-3 border-bottom">
-    <div class="container">
-        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start">
-            <a href="/" class="d-flex align-items-center mb-2 mb-lg-0 link-body-emphasis text-decoration-none">
-                <img src="/img/logo.svg" alt="logo" class="me-3" width="120" />
-            </a>
-            <ul class="nav col-12 col-lg-auto me-lg-auto mb-2 justify-content-center mb-md-0">
-                <li><a href="#" class="nav-link px-2 link-secondary">Link1</a></li>
-                <li><a href="#" class="nav-link px-2 link-body-emphasis">Link2</a></li>
-                <li><a href="#" class="nav-link px-2 link-body-emphasis">Link3</a></li>
+<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+  <div class="container">
+    <button class="navbar-toggler nav-link px-3 text-white" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <RouterLink class="navbar-brand" to="/">
+        <img id="logo" :src="`${imageBase}${resolvedTheme === 'dark' ? 'logo-white.svg' : 'logo.svg'}`" alt="logo" class="me-3" width="120" />
+    </RouterLink>
+    
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link active" aria-current="page" href="#">Link1</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">Link2</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">Link3</a>
+        </li>
+      </ul>
+      <form class="d-flex me-3" role="search">
+        <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
+        <button class="btn btn-outline-success" type="submit">Search</button>
+      </form>
+      <div class="d-flex align-items-center gap-2">
+        <div class="dropdown">
+            <button id="theme" class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Seleccionar tema">
+                <img :src="themeOptions[theme].icon" alt="" class="theme-icon me-1" />
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="theme">
+                <li v-for="(option, value) in themeOptions" :key="value">
+                    <button type="button" class="dropdown-item d-flex align-items-center" :class="{ active: theme === value }" :aria-pressed="theme === value" @click="setTheme(value)">
+                        <img :src="option.icon" alt="" class="theme-icon me-2" />
+                        {{ option.label }}
+                    </button>
+                </li>
             </ul>
-            <div class="dropdown">
-                <button id="theme" class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Seleccionar tema">
-                    <img :src="themeOptions[theme].icon" alt="" class="theme-icon me-1" />
-                </button>
-                <ul class="dropdown-menu" aria-labelledby="theme">
-                    <li v-for="(option, value) in themeOptions" :key="value">
-                        <button type="button" class="dropdown-item d-flex align-items-center" :class="{ active: theme === value }" :aria-pressed="theme === value" @click="setTheme(value)">
-                            <img :src="option.icon" alt="" class="theme-icon me-2" />
-                            {{ option.label }}
-                        </button>
-                    </li>
-                </ul>
-            </div>
-            <div class="dropdown text-end">
-                <a class="d-block link-body-emphasis text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span class="d-none d-sm-inline mx-1">{{ auth.user?.name }}</span>
-                    <!-- <img src="" alt="mdo" width="32" height="32" class="rounded-circle"> -->
-                </a>
-                <ul class="dropdown-menu text-small" style="">
-                    <li><a class="dropdown-item"  @click="logout">Sign out</a></li>
-                </ul>
-            </div>
         </div>
+        <div class="dropdown">
+            <a class="d-block link-body-emphasis text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="mx-1">{{ auth.user?.name }}</span>
+                <!-- <img src="" alt="mdo" width="32" height="32" class="rounded-circle"> -->
+            </a>
+            <ul class="dropdown-menu text-small" style="">
+                <li><a class="dropdown-item"  @click="logout">Sign out</a></li>
+            </ul>
+        </div>
+      </div>
+      
     </div>
-</header>
+  </div>
+</nav>
 </template>
 
 <style scoped>

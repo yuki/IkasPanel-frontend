@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import NavBar from '@/components/main/navBar.vue'
 import { useAuthStore } from '@/stores/auth'
 import { initTheme } from '@/services/theme'
+import { nextTick } from 'vue'
 
 describe('navegación del dashboard', () => {
   let systemDark = false
@@ -46,6 +47,24 @@ describe('navegación del dashboard', () => {
     auth.user = { id: 1, name: 'Test', email: 'test@example.com', roles: [], permissions: [] }
     return { wrapper: mount(NavBar, { global: { plugins: [router] } }), router, auth }
   }
+
+  it('actualiza el logo al cambiar el tema y la preferencia del sistema', async () => {
+    const { wrapper } = mountNav()
+    const logo = wrapper.get('#logo')
+    const options = wrapper.findAll('#theme + .dropdown-menu button')
+    expect(logo.attributes('src')).toMatch(/\/img\/logo\.svg$/)
+    await options[1]!.trigger('click')
+    expect(logo.attributes('src')).toMatch(/\/img\/logo2\.svg$/)
+    await options[2]!.trigger('click')
+    expect(logo.attributes('src')).toMatch(/\/img\/logo\.svg$/)
+    systemDark = true
+    onSystemChange()
+    await nextTick()
+    expect(logo.attributes('src')).toMatch(/\/img\/logo2\.svg$/)
+    await options[0]!.trigger('click')
+    expect(logo.attributes('src')).toMatch(/\/img\/logo\.svg$/)
+    wrapper.unmount()
+  })
 
   it('cambia y guarda el tema, y sigue el sistema cuando está seleccionado', async () => {
     const { wrapper } = mountNav()

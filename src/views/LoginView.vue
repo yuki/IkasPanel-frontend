@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ApiError } from '@/services/api'
+import { useTheme } from '@/services/theme'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -10,6 +11,9 @@ const email = ref('')
 const password = ref('')
 const error = ref('')
 const loading = ref(false)
+const { resolvedTheme } = useTheme()
+const imageBase = `${import.meta.env.BASE_URL}img/`
+
 
 async function submit() {
   error.value = ''
@@ -28,16 +32,12 @@ async function submit() {
 <template>
   <main class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
     <div class="d-flex w-100 flex-column align-items-center">
-      <img
-        src="/img/logo.svg"
-        alt="Logo"
-        class="img-fluid mb-4"
-        width="300"
+      <img id="logo" :src="`${imageBase}${resolvedTheme === 'dark' ? 'logo-white.svg' : 'logo.svg'}`" 
+          alt="logo" class="img-fluid mb-4" width="300" 
       />
       <form class="login-form w-100" @submit.prevent="submit">
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0">
           <div class="card-body p-4">
-            <h1 class="h3 mb-4 text-center">Iniciar sesión</h1>
             <div class="mb-3">
               <label for="email" class="form-label">Email</label>
               <input

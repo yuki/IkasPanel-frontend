@@ -30,9 +30,6 @@ const auth = useAuthStore()
 </template>
 
 <style scoped>
-/* .dashboard {
-  padding: 2rem;
-} */
  main {
   padding: 2rem;
 }
