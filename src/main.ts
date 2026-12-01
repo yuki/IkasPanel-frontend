@@ -8,8 +8,10 @@ import router from './router'
 import { setUnauthorizedHandler } from './services/api'
 import { useAuthStore } from './stores/auth'
 import { initTheme } from './services/theme'
+import { initLanguage } from './services/language'
 
 initTheme()
+initLanguage()
 const app = createApp(App)
 
 app.use(createPinia())

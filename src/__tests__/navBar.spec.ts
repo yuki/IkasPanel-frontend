@@ -44,7 +44,7 @@ describe('navegación del dashboard', () => {
       ],
     })
     const auth = useAuthStore()
-    auth.user = { id: 1, name: 'Test', email: 'test@example.com', roles: [], permissions: [] }
+    auth.user = { id: 1, name: 'Test', roles: [], permissions: [] }
     return { wrapper: mount(NavBar, { global: { plugins: [router] } }), router, auth }
   }
 
@@ -54,13 +54,13 @@ describe('navegación del dashboard', () => {
     const options = wrapper.findAll('#theme + .dropdown-menu button')
     expect(logo.attributes('src')).toMatch(/\/img\/logo\.svg$/)
     await options[1]!.trigger('click')
-    expect(logo.attributes('src')).toMatch(/\/img\/logo2\.svg$/)
+    expect(logo.attributes('src')).toMatch(/\/img\/logo-white\.svg$/)
     await options[2]!.trigger('click')
     expect(logo.attributes('src')).toMatch(/\/img\/logo\.svg$/)
     systemDark = true
     onSystemChange()
     await nextTick()
-    expect(logo.attributes('src')).toMatch(/\/img\/logo2\.svg$/)
+    expect(logo.attributes('src')).toMatch(/\/img\/logo-white\.svg$/)
     await options[0]!.trigger('click')
     expect(logo.attributes('src')).toMatch(/\/img\/logo\.svg$/)
     wrapper.unmount()
@@ -93,7 +93,7 @@ describe('navegación del dashboard', () => {
     window.localStorage.setItem('theme', 'dark')
     initTheme()
     const { wrapper } = mountNav()
-    expect(wrapper.get('#theme').text()).toContain('Oscuro')
+    expect(wrapper.get('#theme + .dropdown-menu button.active').text()).toContain('Oscuro')
     expect(wrapper.get('#theme img').attributes('src')).toContain('moon-solid-full.svg')
     expect(document.documentElement.getAttribute('data-bs-theme')).toBe('dark')
     wrapper.unmount()
@@ -107,16 +107,19 @@ describe('navegación del dashboard', () => {
     expect(wrapper.get('#theme + .dropdown-menu').classes()).toContain('show')
     await wrapper.findAll('#theme + .dropdown-menu button')[1]!.trigger('click')
     expect(wrapper.get('#theme + .dropdown-menu').classes()).not.toContain('show')
-    expect(wrapper.get('#theme').text()).toContain('Oscuro')
+    expect(wrapper.get('#theme + .dropdown-menu button.active').text()).toContain('Oscuro')
     wrapper.unmount()
   })
 
   it('cierra sesión desde el menú de usuario y vuelve al login', async () => {
+    await import('bootstrap/dist/js/bootstrap.bundle.min.js')
     const { wrapper, router, auth } = mountNav()
+    document.body.appendChild(wrapper.element)
     const logout = vi.spyOn(auth, 'logout').mockResolvedValue()
     await router.push('/')
-    await wrapper.get('summary').trigger('click')
-    await wrapper.get('.menu-item').trigger('click')
+    await wrapper.get('[data-bs-auto-close="outside"]').trigger('click')
+    expect(wrapper.get('.dropdown-menu.text-small').classes()).toContain('show')
+    await wrapper.get('.dropdown-menu.text-small .dropdown-item').trigger('click')
     await flushPromises()
     expect(logout).toHaveBeenCalledOnce()
     expect(router.currentRoute.value.name).toBe('login')

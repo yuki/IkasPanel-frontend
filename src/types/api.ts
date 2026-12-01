@@ -10,9 +10,9 @@
  * ---------------------------------------------------------------
  */
 
+type UtilRequiredKeys<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, K>>;
+
 export interface LoginInput {
-  /** @format email */
-  email: string;
   /** @format password */
   password: string;
 }
@@ -20,8 +20,6 @@ export interface LoginInput {
 export interface AuthUser {
   id: number;
   name: string;
-  /** @format email */
-  email: string;
   roles: string[];
   permissions: string[];
 }
@@ -29,8 +27,6 @@ export interface AuthUser {
 export interface AccessUser {
   id: number;
   name: string;
-  /** @format email */
-  email: string;
   roles: string[];
   permissions: string[];
   direct_permissions: string[];
@@ -58,9 +54,18 @@ export interface Student {
   /** @format date */
   fecha_nacimiento: string;
   cod_alumno: number;
-  tipo_documento: "dni" | "otro" | "permiso residencia";
-  documento: string;
+  tipo_documento?: "dni" | "otro" | "permiso residencia" | null;
+  documento?: string | null;
   sexo: "varon" | "mujer";
+  /** @format email */
+  email?: string | null;
+  /** @format email */
+  email_ikasgunea?: string | null;
+  telefono1?: string | null;
+  telefono2?: string | null;
+  numero_ss?: string | null;
+  die?: string | null;
+  pasaporte?: string | null;
   datos_adicionales?: StudentAdditionalData | null;
   /** @format date-time */
   created_at?: string;
@@ -75,9 +80,18 @@ export interface StudentInput {
   /** @format date */
   fecha_nacimiento: string;
   cod_alumno: number;
-  tipo_documento: "dni" | "otro" | "permiso residencia";
-  documento: string;
+  tipo_documento?: "dni" | "otro" | "permiso residencia" | null;
+  documento?: string | null;
   sexo: "varon" | "mujer";
+  /** @format email */
+  email?: string | null;
+  /** @format email */
+  email_ikasgunea?: string | null;
+  telefono1?: string | null;
+  telefono2?: string | null;
+  numero_ss?: string | null;
+  die?: string | null;
+  pasaporte?: string | null;
   datos_adicionales?: StudentAdditionalData | null;
 }
 
@@ -88,9 +102,18 @@ export interface StudentUpdateInput {
   /** @format date */
   fecha_nacimiento?: string;
   cod_alumno?: number;
-  tipo_documento?: "dni" | "otro" | "permiso residencia";
-  documento?: string;
+  tipo_documento?: "dni" | "otro" | "permiso residencia" | null;
+  documento?: string | null;
   sexo?: "varon" | "mujer";
+  /** @format email */
+  email?: string | null;
+  /** @format email */
+  email_ikasgunea?: string | null;
+  telefono1?: string | null;
+  telefono2?: string | null;
+  numero_ss?: string | null;
+  die?: string | null;
+  pasaporte?: string | null;
   datos_adicionales?: StudentAdditionalData | null;
 }
 
@@ -110,16 +133,7 @@ export interface StudentAdditionalData {
   residencia_direccion?: string | null;
   residencia_cp?: string | null;
   nacionalidad?: string | null;
-  telefono1?: string | null;
-  telefono2?: string | null;
-  /** @format email */
-  email?: string | null;
-  /** @format email */
-  email_ikasgunea?: string | null;
   idioma_correspondencia?: "Castellano" | "Euskera" | "Bilingüe" | null;
-  numero_seguridadsocial?: string | null;
-  die?: string | null;
-  pasaporte?: string | null;
   familia_separada?: boolean;
   imagen_autoriza?: boolean;
   codseccion?: string | null;
@@ -166,6 +180,183 @@ export interface LevelUpdateInput {
   codigo?: number;
   nombre?: string;
 }
+
+export interface Year {
+  /** @example 2025 */
+  id: number;
+  /** @default false */
+  activo: boolean;
+  /** @format date-time */
+  created_at?: string;
+  /** @format date-time */
+  updated_at?: string;
+}
+
+export interface YearInput {
+  /**
+   * @min 2025
+   * @example 2029
+   */
+  id: number;
+  /** @default false */
+  activo?: boolean;
+}
+
+export interface YearUpdateInput {
+  activo?: boolean;
+}
+
+export interface Guardian {
+  /** @format uuid */
+  id: string;
+  nombre: string;
+  apellido1: string;
+  apellido2?: string | null;
+  /** @format date */
+  fecha_nacimiento?: string | null;
+  documento?: string | null;
+  tipo_documento?: "dni" | "otro" | "permiso residencia" | null;
+  sexo?: "varon" | "mujer" | null;
+  telefono1?: string | null;
+  telefono2?: string | null;
+  /** @format email */
+  email?: string | null;
+  /** @format email */
+  email_ikasgunea?: string | null;
+  die?: string | null;
+  pasaporte?: string | null;
+  datos_adicionales?: Record<string, any> | null;
+  students?: StudentWithRelation[];
+  /** @format date-time */
+  created_at?: string;
+  /** @format date-time */
+  updated_at?: string;
+}
+
+export interface GuardianWithRelation {
+  /** @format uuid */
+  id: string;
+  nombre: string;
+  apellido1: string;
+  apellido2?: string | null;
+  /** @format date */
+  fecha_nacimiento?: string | null;
+  documento?: string | null;
+  tipo_documento?: "dni" | "otro" | "permiso residencia" | null;
+  sexo?: "varon" | "mujer" | null;
+  telefono1?: string | null;
+  telefono2?: string | null;
+  /** @format email */
+  email?: string | null;
+  /** @format email */
+  email_ikasgunea?: string | null;
+  die?: string | null;
+  pasaporte?: string | null;
+  datos_adicionales?: Record<string, any> | null;
+  pivot: RelationPivot;
+  /** @format date-time */
+  created_at?: string;
+  /** @format date-time */
+  updated_at?: string;
+}
+
+export type StudentWithRelation = Student & {
+  pivot?: RelationPivot;
+};
+
+export interface RelationPivot {
+  /** @format uuid */
+  guardian_id?: string;
+  /** @format uuid */
+  student_id?: string;
+  /** @example "abuelo/a" */
+  relacion?: string;
+}
+
+export interface GuardianInput {
+  nombre: string;
+  apellido1: string;
+  apellido2?: string | null;
+  /** @format date */
+  fecha_nacimiento?: string | null;
+  documento?: string | null;
+  tipo_documento?: "dni" | "otro" | "permiso residencia" | null;
+  sexo?: "varon" | "mujer" | null;
+  telefono1?: string | null;
+  telefono2?: string | null;
+  /** @format email */
+  email?: string | null;
+  /** @format email */
+  email_ikasgunea?: string | null;
+  die?: string | null;
+  pasaporte?: string | null;
+  datos_adicionales?: Record<string, any> | null;
+  /** Estudiantes relacionados y tipo de relación (abuelo/a, hermano/a, ...) */
+  students?: {
+    /** @format uuid */
+    id: string;
+    /** @example "abuelo/a" */
+    relacion: string;
+  }[];
+}
+
+export interface GuardianUpdateInput {
+  nombre?: string;
+  apellido1?: string;
+  apellido2?: string | null;
+  /** @format date */
+  fecha_nacimiento?: string | null;
+  documento?: string | null;
+  tipo_documento?: "dni" | "otro" | "permiso residencia" | null;
+  sexo?: "varon" | "mujer" | null;
+  telefono1?: string | null;
+  telefono2?: string | null;
+  /** @format email */
+  email?: string | null;
+  /** @format email */
+  email_ikasgunea?: string | null;
+  die?: string | null;
+  pasaporte?: string | null;
+  datos_adicionales?: Record<string, any> | null;
+  /** Estudiantes relacionados y tipo de relación (abuelo/a, hermano/a, ...) */
+  students?: {
+    /** @format uuid */
+    id: string;
+    /** @example "abuelo/a" */
+    relacion: string;
+  }[];
+}
+
+export interface PaginationSummary {
+  /** @example 1 */
+  current_page: number;
+  /** @example 15 */
+  per_page: number;
+  /** @example 0 */
+  total: number;
+}
+
+/** Campos del paginador de Laravel; se devuelven siempre, también sin resultados. */
+export type Pagination = UtilRequiredKeys<
+  PaginationSummary,
+  "current_page" | "per_page" | "total"
+> & {
+  /** @example 1 */
+  last_page: number;
+  from: number | null;
+  to: number | null;
+  path: string;
+  first_page_url: string;
+  last_page_url: string;
+  next_page_url: string | null;
+  prev_page_url: string | null;
+  links: {
+    url: string | null;
+    label: string;
+    page: number | null;
+    active: boolean;
+  }[];
+};
 
 export interface Cycle {
   /** @format uuid */
@@ -233,10 +424,19 @@ export interface ModuleUpdateInput {
   cycle_id?: string;
 }
 
-export type QueryParamsType = Record<string | number, any>;
-export type ResponseFormat = keyof Omit<Body, "body" | "bodyUsed">;
+import type {
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+  HeadersDefaults,
+  ResponseType,
+} from "axios";
+import axios from "axios";
 
-export interface FullRequestParams extends Omit<RequestInit, "body"> {
+export type QueryParamsType = Record<string | number, any>;
+
+export interface FullRequestParams
+  extends Omit<AxiosRequestConfig, "data" | "params" | "url" | "responseType"> {
   /** set parameter to `true` for call `securityWorker` for this request */
   secure?: boolean;
   /** request path */
@@ -246,13 +446,9 @@ export interface FullRequestParams extends Omit<RequestInit, "body"> {
   /** query params */
   query?: QueryParamsType;
   /** format of response (i.e. response.json() -> format: "json") */
-  format?: ResponseFormat;
+  format?: ResponseType;
   /** request body */
   body?: unknown;
-  /** base url */
-  baseUrl?: string;
-  /** request cancellation token */
-  cancelToken?: CancelToken;
 }
 
 export type RequestParams = Omit<
@@ -260,22 +456,14 @@ export type RequestParams = Omit<
   "body" | "method" | "query" | "path"
 >;
 
-export interface ApiConfig<SecurityDataType = unknown> {
-  baseUrl?: string;
-  baseApiParams?: Omit<RequestParams, "baseUrl" | "cancelToken" | "signal">;
+export interface ApiConfig<SecurityDataType = unknown>
+  extends Omit<AxiosRequestConfig, "data" | "cancelToken"> {
   securityWorker?: (
     securityData: SecurityDataType | null,
-  ) => Promise<RequestParams | void> | RequestParams | void;
-  customFetch?: typeof fetch;
+  ) => Promise<AxiosRequestConfig | void> | AxiosRequestConfig | void;
+  secure?: boolean;
+  format?: ResponseType;
 }
-
-export interface HttpResponse<D extends unknown, E extends unknown = unknown>
-  extends Response {
-  data: D;
-  error: E;
-}
-
-type CancelToken = Symbol | string | number;
 
 export enum ContentType {
   Json = "application/json",
@@ -286,204 +474,127 @@ export enum ContentType {
 }
 
 export class HttpClient<SecurityDataType = unknown> {
-  public baseUrl: string = "";
+  public instance: AxiosInstance;
   private securityData: SecurityDataType | null = null;
   private securityWorker?: ApiConfig<SecurityDataType>["securityWorker"];
-  private abortControllers = new Map<CancelToken, AbortController>();
-  private customFetch = (...fetchParams: Parameters<typeof fetch>) =>
-    fetch(...fetchParams);
+  private secure?: boolean;
+  private format?: ResponseType;
 
-  private baseApiParams: RequestParams = {
-    credentials: "same-origin",
-    headers: {},
-    redirect: "follow",
-    referrerPolicy: "no-referrer",
-  };
-
-  constructor(apiConfig: ApiConfig<SecurityDataType> = {}) {
-    Object.assign(this, apiConfig);
+  constructor({
+    securityWorker,
+    secure,
+    format,
+    ...axiosConfig
+  }: ApiConfig<SecurityDataType> = {}) {
+    this.instance = axios.create({
+      ...axiosConfig,
+      baseURL: axiosConfig.baseURL || "",
+    });
+    this.secure = secure;
+    this.format = format;
+    this.securityWorker = securityWorker;
   }
 
   public setSecurityData = (data: SecurityDataType | null) => {
     this.securityData = data;
   };
 
-  protected encodeQueryParam(key: string, value: any) {
-    const encodedKey = encodeURIComponent(key);
-    return `${encodedKey}=${encodeURIComponent(typeof value === "number" ? value : `${value}`)}`;
-  }
-
-  protected addQueryParam(query: QueryParamsType, key: string) {
-    return this.encodeQueryParam(key, query[key]);
-  }
-
-  protected addArrayQueryParam(query: QueryParamsType, key: string) {
-    const value = query[key];
-    return value.map((v: any) => this.encodeQueryParam(key, v)).join("&");
-  }
-
-  protected toQueryString(rawQuery?: QueryParamsType): string {
-    const query = rawQuery || {};
-    const keys = Object.keys(query).filter(
-      (key) => "undefined" !== typeof query[key],
-    );
-    return keys
-      .map((key) =>
-        Array.isArray(query[key])
-          ? this.addArrayQueryParam(query, key)
-          : this.addQueryParam(query, key),
-      )
-      .join("&");
-  }
-
-  protected addQueryParams(rawQuery?: QueryParamsType): string {
-    const queryString = this.toQueryString(rawQuery);
-    return queryString ? `?${queryString}` : "";
-  }
-
-  private contentFormatters: Record<ContentType, (input: any) => any> = {
-    [ContentType.Json]: (input: any) =>
-      input !== null && (typeof input === "object" || typeof input === "string")
-        ? JSON.stringify(input)
-        : input,
-    [ContentType.JsonApi]: (input: any) =>
-      input !== null && (typeof input === "object" || typeof input === "string")
-        ? JSON.stringify(input)
-        : input,
-    [ContentType.Text]: (input: any) =>
-      input !== null && typeof input !== "string"
-        ? JSON.stringify(input)
-        : input,
-    [ContentType.FormData]: (input: any) => {
-      if (input instanceof FormData) {
-        return input;
-      }
-
-      return Object.keys(input || {}).reduce((formData, key) => {
-        const property = input[key];
-        formData.append(
-          key,
-          property instanceof Blob
-            ? property
-            : typeof property === "object" && property !== null
-              ? JSON.stringify(property)
-              : `${property}`,
-        );
-        return formData;
-      }, new FormData());
-    },
-    [ContentType.UrlEncoded]: (input: any) => this.toQueryString(input),
-  };
-
   protected mergeRequestParams(
-    params1: RequestParams,
-    params2?: RequestParams,
-  ): RequestParams {
+    params1: AxiosRequestConfig,
+    params2?: AxiosRequestConfig,
+  ): AxiosRequestConfig {
+    const method = params1.method || (params2 && params2.method);
+
     return {
-      ...this.baseApiParams,
+      ...this.instance.defaults,
       ...params1,
       ...(params2 || {}),
       headers: {
-        ...(this.baseApiParams.headers || {}),
+        ...((method &&
+          this.instance.defaults.headers[
+            method.toLowerCase() as keyof HeadersDefaults
+          ]) ||
+          {}),
         ...(params1.headers || {}),
         ...((params2 && params2.headers) || {}),
       },
     };
   }
 
-  protected createAbortSignal = (
-    cancelToken: CancelToken,
-  ): AbortSignal | undefined => {
-    if (this.abortControllers.has(cancelToken)) {
-      const abortController = this.abortControllers.get(cancelToken);
-      if (abortController) {
-        return abortController.signal;
+  protected stringifyFormItem(formItem: unknown) {
+    if (typeof formItem === "object" && formItem !== null) {
+      return JSON.stringify(formItem);
+    } else {
+      return `${formItem}`;
+    }
+  }
+
+  protected createFormData(input: Record<string, unknown>): FormData {
+    if (input instanceof FormData) {
+      return input;
+    }
+    return Object.keys(input || {}).reduce((formData, key) => {
+      const property = input[key];
+      const propertyContent: any[] =
+        property instanceof Array ? property : [property];
+
+      for (const formItem of propertyContent) {
+        const isFileType = formItem instanceof Blob || formItem instanceof File;
+        formData.append(
+          key,
+          isFileType ? formItem : this.stringifyFormItem(formItem),
+        );
       }
-      return void 0;
-    }
 
-    const abortController = new AbortController();
-    this.abortControllers.set(cancelToken, abortController);
-    return abortController.signal;
-  };
+      return formData;
+    }, new FormData());
+  }
 
-  public abortRequest = (cancelToken: CancelToken) => {
-    const abortController = this.abortControllers.get(cancelToken);
-
-    if (abortController) {
-      abortController.abort();
-      this.abortControllers.delete(cancelToken);
-    }
-  };
-
-  public request = async <T = any, E = any>({
-    body,
+  public request = async <T = any, _E = any>({
     secure,
     path,
     type,
     query,
     format,
-    baseUrl,
-    cancelToken,
+    body,
     ...params
-  }: FullRequestParams): Promise<HttpResponse<T, E>> => {
+  }: FullRequestParams): Promise<AxiosResponse<T>> => {
     const secureParams =
-      ((typeof secure === "boolean" ? secure : this.baseApiParams.secure) &&
+      ((typeof secure === "boolean" ? secure : this.secure) &&
         this.securityWorker &&
         (await this.securityWorker(this.securityData))) ||
       {};
     const requestParams = this.mergeRequestParams(params, secureParams);
-    const queryString = query && this.toQueryString(query);
-    const payloadFormatter = this.contentFormatters[type || ContentType.Json];
-    const responseFormat = format || requestParams.format;
+    const responseFormat = format || this.format || undefined;
 
-    return this.customFetch(
-      `${baseUrl || this.baseUrl || ""}${path}${queryString ? `?${queryString}` : ""}`,
-      {
-        ...requestParams,
-        headers: {
-          ...(requestParams.headers || {}),
-          ...(type && type !== ContentType.FormData
-            ? { "Content-Type": type }
-            : {}),
-        },
-        signal:
-          (cancelToken
-            ? this.createAbortSignal(cancelToken)
-            : requestParams.signal) || null,
-        body:
-          typeof body === "undefined" || body === null
-            ? null
-            : payloadFormatter(body),
+    if (
+      type === ContentType.FormData &&
+      body &&
+      body !== null &&
+      typeof body === "object"
+    ) {
+      body = this.createFormData(body as Record<string, unknown>);
+    }
+
+    if (
+      type === ContentType.Text &&
+      body &&
+      body !== null &&
+      typeof body !== "string"
+    ) {
+      body = JSON.stringify(body);
+    }
+
+    return this.instance.request({
+      ...requestParams,
+      headers: {
+        ...(requestParams.headers || {}),
+        ...(type ? { "Content-Type": type } : {}),
       },
-    ).then(async (response) => {
-      const r = response as HttpResponse<T, E>;
-      r.data = null as unknown as T;
-      r.error = null as unknown as E;
-
-      const responseToParse = responseFormat ? response.clone() : response;
-      const data = !responseFormat
-        ? r
-        : await responseToParse[responseFormat]()
-            .then((data) => {
-              if (r.ok) {
-                r.data = data;
-              } else {
-                r.error = data;
-              }
-              return r;
-            })
-            .catch((e) => {
-              r.error = e;
-              return r;
-            });
-
-      if (cancelToken) {
-        this.abortControllers.delete(cancelToken);
-      }
-
-      if (!response.ok) throw data;
-      return data;
+      params: query,
+      responseType: responseFormat,
+      data: body,
+      url: path,
     });
   };
 }
@@ -496,6 +607,79 @@ export class Api<
   SecurityDataType extends unknown,
 > extends HttpClient<SecurityDataType> {
   api = {
+    /**
+     * @description Procesa el fichero XLSM de matrículas. Hoja TUTORES (opcional, se procesa después): inserta o actualiza guardians por DIE_TUT (no cambia), vincula con el alumno por COD_ALU (= cod_alumno) y guarda DES_RELACION_TUT en la columna pivote relacion; las columnas no mapeadas se guardan en datos_adicionales del tutor; las filas sin DIE_TUT o con alumno inexistente se reportan como error. Hoja ALUMNOS: la primera fila es la cabecera; cada fila se inserta o actualiza (por cod_alumno) en students. Cabeceras mapeadas, p. ej. NOMBRE_ALU → nombre, APELLIDO1_ALU → apellido1; el resto de columnas se guardan en datos_adicionales. Solo God y Admin.
+     *
+     * @tags Admin
+     * @name UploadMatriculas
+     * @request POST:/api/admin/upload/matriculas
+     * @secure
+     */
+    uploadMatriculas: (
+      data: {
+        /**
+         * Fichero .xlsm o .xlsx (máx. 20 MB)
+         * @format binary
+         */
+        file: File;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          alumnos?: {
+            /** Filas de datos leídas (sin contar la cabecera). Siempre = created + updated + failed + empty_rows */
+            total_rows?: number;
+            created?: number;
+            updated?: number;
+            failed?: number;
+            /** Filas completamente vacías, omitidas */
+            empty_rows?: number[];
+            /** Filas cuyo cod_alumno ya apareció antes en el fichero (se cuentan como updated, no created) */
+            repeated_cod_alumno?: {
+              row?: number;
+              cod_alumno?: number;
+              first_row?: number;
+            }[];
+            /** Cabeceras del mapeo que no están en el Excel */
+            missing_headers?: string[];
+            /** Cabeceras que van a datos_adicionales */
+            unmapped_headers?: string[];
+            errors?: {
+              /** Número de fila en Excel */
+              row?: number;
+              errors?: object;
+            }[];
+          };
+          /** Resultado de la hoja TUTORES; null si el fichero no la incluye */
+          tutores?: {
+            total_rows?: number;
+            /** Tutores nuevos */
+            created?: number;
+            /** Tutores existentes (mismo DIE_TUT) actualizados */
+            updated?: number;
+            failed?: number;
+            empty_rows?: number[];
+            missing_headers?: string[];
+            /** Cabeceras no mapeadas ni ignoradas; se guardan en datos_adicionales */
+            unmapped_headers?: string[];
+            errors?: {
+              row?: number;
+              errors?: object;
+            }[];
+          } | null;
+        },
+        void
+      >({
+        path: `/api/admin/upload/matriculas`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
     /**
      * No description
      *
@@ -573,12 +757,8 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        {
-          data?: Cycle[];
-          links?: object[];
-          current_page?: number;
-          per_page?: number;
-          total?: number;
+        Pagination & {
+          data: Cycle[];
         },
         void
       >({
@@ -709,12 +889,8 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        {
-          data?: Module[];
-          links?: object[];
-          current_page?: number;
-          per_page?: number;
-          total?: number;
+        Pagination & {
+          data: Module[];
         },
         void
       >({
@@ -753,12 +929,8 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        {
-          data?: Family[];
-          links?: object[];
-          current_page?: number;
-          per_page?: number;
-          total?: number;
+        Pagination & {
+          data: Family[];
         },
         void
       >({
@@ -889,12 +1061,8 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        {
-          data?: Cycle[];
-          links?: object[];
-          current_page?: number;
-          per_page?: number;
-          total?: number;
+        Pagination & {
+          data: Cycle[];
         },
         void
       >({
@@ -903,6 +1071,144 @@ export class Api<
         query: query,
         secure: true,
         format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Guardians
+     * @name ListGuardians
+     * @request GET:/api/guardians
+     * @secure
+     */
+    listGuardians: (
+      query?: {
+        /**
+         * Resultados por página (entre 1 y 100; por defecto 15)
+         * @min 1
+         * @max 100
+         * @default 15
+         */
+        per_page?: number;
+        /**
+         * Número de página
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: Guardian[];
+        },
+        void
+      >({
+        path: `/api/guardians`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Guardians
+     * @name CreateGuardian
+     * @request POST:/api/guardians
+     * @secure
+     */
+    createGuardian: (data: GuardianInput, params: RequestParams = {}) =>
+      this.request<Guardian, void>({
+        path: `/api/guardians`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Guardians
+     * @name ShowGuardian
+     * @request GET:/api/guardians/{guardian}
+     * @secure
+     */
+    showGuardian: (guardian: string, params: RequestParams = {}) =>
+      this.request<Guardian, void>({
+        path: `/api/guardians/${guardian}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Guardians
+     * @name ReplaceGuardian
+     * @request PUT:/api/guardians/{guardian}
+     * @secure
+     */
+    replaceGuardian: (
+      guardian: string,
+      data: GuardianInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Guardian, void>({
+        path: `/api/guardians/${guardian}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Si se envía `students`, sustituye todas las relaciones del tutor con estudiantes.
+     *
+     * @tags Guardians
+     * @name UpdateGuardian
+     * @request PATCH:/api/guardians/{guardian}
+     * @secure
+     */
+    updateGuardian: (
+      guardian: string,
+      data: GuardianUpdateInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Guardian, void>({
+        path: `/api/guardians/${guardian}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Guardians
+     * @name DeleteGuardian
+     * @request DELETE:/api/guardians/{guardian}
+     * @secure
+     */
+    deleteGuardian: (guardian: string, params: RequestParams = {}) =>
+      this.request<void, void>({
+        path: `/api/guardians/${guardian}`,
+        method: "DELETE",
+        secure: true,
         ...params,
       }),
 
@@ -933,12 +1239,8 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        {
-          data?: Level[];
-          links?: object[];
-          current_page?: number;
-          per_page?: number;
-          total?: number;
+        Pagination & {
+          data: Level[];
         },
         void
       >({
@@ -1069,12 +1371,8 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        {
-          data?: Cycle[];
-          links?: object[];
-          current_page?: number;
-          per_page?: number;
-          total?: number;
+        Pagination & {
+          data: Cycle[];
         },
         void
       >({
@@ -1113,12 +1411,8 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        {
-          data?: Module[];
-          links?: object[];
-          current_page?: number;
-          per_page?: number;
-          total?: number;
+        Pagination & {
+          data: Module[];
         },
         void
       >({
@@ -1255,12 +1549,8 @@ export class Api<
       params: RequestParams = {},
     ) =>
       this.request<
-        {
-          data?: Student[];
-          links?: object[];
-          current_page?: number;
-          per_page?: number;
-          total?: number;
+        Pagination & {
+          data: Student[];
         },
         void
       >({
@@ -1373,6 +1663,23 @@ export class Api<
     /**
      * No description
      *
+     * @tags Students
+     * @name ListStudentGuardians
+     * @request GET:/api/students/{student}/guardians
+     * @secure
+     */
+    listStudentGuardians: (student: string, params: RequestParams = {}) =>
+      this.request<GuardianWithRelation[], void>({
+        path: `/api/students/${student}/guardians`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags Access control
      * @name ListUsers
      * @request GET:/api/users
@@ -1380,11 +1687,8 @@ export class Api<
      */
     listUsers: (params: RequestParams = {}) =>
       this.request<
-        {
-          data?: AccessUser[];
-          current_page?: number;
-          per_page?: number;
-          total?: number;
+        Pagination & {
+          data: AccessUser[];
         },
         void
       >({
@@ -1471,6 +1775,176 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Years
+     * @name ListYears
+     * @request GET:/api/years
+     * @secure
+     */
+    listYears: (
+      query?: {
+        /**
+         * @min 1
+         * @max 100
+         * @default 15
+         */
+        per_page?: number;
+        /**
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: Year[];
+        },
+        void
+      >({
+        path: `/api/years`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Years
+     * @name CreateYear
+     * @request POST:/api/years
+     * @secure
+     */
+    createYear: (data: YearInput, params: RequestParams = {}) =>
+      this.request<Year, void>({
+        path: `/api/years`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Years
+     * @name ShowYear
+     * @request GET:/api/years/{year}
+     * @secure
+     */
+    showYear: (year: number, params: RequestParams = {}) =>
+      this.request<Year, void>({
+        path: `/api/years/${year}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Years
+     * @name ReplaceYear
+     * @request PUT:/api/years/{year}
+     * @secure
+     */
+    replaceYear: (
+      year: number,
+      data: YearUpdateInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Year, void>({
+        path: `/api/years/${year}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Years
+     * @name UpdateYear
+     * @request PATCH:/api/years/{year}
+     * @secure
+     */
+    updateYear: (
+      year: number,
+      data: YearUpdateInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Year, void>({
+        path: `/api/years/${year}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Years
+     * @name DeleteYear
+     * @request DELETE:/api/years/{year}
+     * @secure
+     */
+    deleteYear: (year: number, params: RequestParams = {}) =>
+      this.request<void, void>({
+        path: `/api/years/${year}`,
+        method: "DELETE",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Years
+     * @name ShowActiveYear
+     * @request GET:/api/years/active
+     * @secure
+     */
+    showActiveYear: (params: RequestParams = {}) =>
+      this.request<Year, void>({
+        path: `/api/years/active`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Pone activo = false en todos los años y activo = true en el indicado, en una transacción.
+     *
+     * @tags Years
+     * @name ActivateYear
+     * @request POST:/api/years/{year}/active
+     * @secure
+     */
+    activateYear: (year: number, params: RequestParams = {}) =>
+      this.request<Year, void>({
+        path: `/api/years/${year}/active`,
+        method: "POST",
+        secure: true,
         format: "json",
         ...params,
       }),

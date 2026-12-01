@@ -4,6 +4,14 @@ This template should help get you started developing with Vue 3 in Vite.
 
 The dashboard navigation lets users select the system, light, or dark theme. The preference is
 saved in the browser and applies throughout the application.
+The user menu also allows switching between Basque (EU) and Spanish (ES) without reloading.
+The language preference is saved in the browser; Spanish is used by default. Messages supplied
+by the server are displayed as received.
+
+In administration settings, users can select and save the active academic year. The available
+years are loaded from the API, including all pages.
+The generated API client uses Axios and shares the application's authentication settings. Update
+it with `npm run api:types` when the API schema changes.
 
 ## Recommended IDE Setup
 

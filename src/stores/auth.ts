@@ -16,6 +16,14 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
   }
 
+  function isGod() {
+    return hasRole('God')
+  }
+
+  function isAdmin() {
+    return hasRole('Admin')
+  }
+
   async function login(email: string, password: string) {
     user.value = await authService.login(email, password)
   }
@@ -40,5 +48,5 @@ export const useAuthStore = defineStore('auth', () => {
     clear()
   }
 
-  return { user, roles, isAuthenticated, hasRole, login, fetchUser, logout, clear }
+  return { user, roles, isAuthenticated, hasRole, login, fetchUser, logout, clear, isGod, isAdmin }
 })

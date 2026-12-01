@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios'
+import { Api } from '@/types/api'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api'
 
@@ -19,27 +20,36 @@ export function setUnauthorizedHandler(handler: () => void) {
 }
 
 // Sanctum SPA: sesión por cookie + cabecera X-XSRF-TOKEN
-export const http = axios.create({
+const httpConfig = {
   baseURL: API_URL,
   headers: { Accept: 'application/json' },
   withCredentials: true,
   withXSRFToken: true,
+}
+
+export const http = axios.create(httpConfig)
+export const generatedApi = new Api(httpConfig)
+
+// Generated paths include /api; API_URL already points to that prefix.
+generatedApi.instance.interceptors.request.use((config) => {
+  if (config.url?.startsWith('/api/')) config.url = config.url.slice(4)
+  return config
 })
 
-http.interceptors.response.use(
-  (response) => response,
-  (error: AxiosError<{ message?: string; errors?: Record<string, string[]> }>) => {
-    const status = error.response?.status ?? 0
-    if (status === 401) onUnauthorized?.()
-    return Promise.reject(
-      new ApiError(
-        status,
-        error.response?.data?.message ?? error.message,
-        error.response?.data?.errors,
-      ),
-    )
-  },
-)
+function handleApiError(error: AxiosError<{ message?: string; errors?: Record<string, string[]> }>) {
+  const status = error.response?.status ?? 0
+  if (status === 401) onUnauthorized?.()
+  return Promise.reject(
+    new ApiError(
+      status,
+      error.response?.data?.message ?? error.message,
+      error.response?.data?.errors,
+    ),
+  )
+}
+
+http.interceptors.response.use((response) => response, handleApiError)
+generatedApi.instance.interceptors.response.use((response) => response, handleApiError)
 
 // Hay que llamarla antes del login para obtener la cookie XSRF-TOKEN
 export const fetchCsrfCookie = () => http.get(new URL('/sanctum/csrf-cookie', API_URL).toString())

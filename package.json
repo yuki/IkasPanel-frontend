@@ -14,10 +14,13 @@
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/",
-    "api:types": "swagger-typescript-api generate -p \"${OPENAPI_SPEC:-http://localhost:8000/docs}\" -o src/types -n api.ts"
+    "api:types": "swagger-typescript-api generate --axios -p \"${OPENAPI_SPEC:-http://localhost:8000/docs}\" -o src/types -n api.ts"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/vue-fontawesome": "^3.3.3",
     "axios": "^1.21.1",
     "bootstrap": "^5.3.9",
     "pinia": "^4.0.3",

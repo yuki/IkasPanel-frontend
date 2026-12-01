@@ -4,25 +4,30 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ApiError } from '@/services/api'
 import { useTheme } from '@/services/theme'
+import { useLanguage } from '@/services/language'
 
 const auth = useAuthStore()
 const router = useRouter()
 const email = ref('')
 const password = ref('')
 const error = ref('')
+const connectionError = ref(false)
 const loading = ref(false)
 const { resolvedTheme } = useTheme()
+const { t } = useLanguage()
 const imageBase = `${import.meta.env.BASE_URL}img/`
 
 
 async function submit() {
   error.value = ''
+  connectionError.value = false
   loading.value = true
   try {
     await auth.login(email.value, password.value)
-    await router.push({ name: 'dashboard' })
+    await router.push({ name: 'main' })
   } catch (e) {
-    error.value = e instanceof ApiError ? e.message : 'No se pudo conectar con el servidor'
+    if (e instanceof ApiError) error.value = e.message
+    else connectionError.value = true
   } finally {
     loading.value = false
   }
@@ -39,7 +44,7 @@ async function submit() {
         <div class="card border-0">
           <div class="card-body p-4">
             <div class="mb-3">
-              <label for="email" class="form-label">Email</label>
+              <label for="email" class="form-label">{{ t('email') }}</label>
               <input
                 id="email"
                 v-model="email"
@@ -50,7 +55,7 @@ async function submit() {
               />
             </div>
             <div class="mb-3">
-              <label for="password" class="form-label">Contraseña</label>
+              <label for="password" class="form-label">{{ t('password') }}</label>
               <input
                 id="password"
                 v-model="password"
@@ -60,9 +65,9 @@ async function submit() {
                 required
               />
             </div>
-            <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
+            <div v-if="error || connectionError" class="alert alert-danger" role="alert">{{ connectionError ? t('connectionError') : error }}</div>
             <button class="btn btn-primary w-100" type="submit" :disabled="loading">
-              {{ loading ? 'Entrando…' : 'Entrar' }}
+              {{ loading ? t('signingIn') : t('signIn') }}
             </button>
           </div>
         </div>

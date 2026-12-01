@@ -6,9 +6,21 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      name: 'dashboard',
+      name: 'main',
       component: () => import('@/views/MainView.vue'),
       meta: { requiresAuth: true },
+    },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
+      path: '/admin/settings',
+      name: 'adminSettings',
+      component: () => import('@/views/admin/settingsView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
     },
     {
       path: '/login',
@@ -16,7 +28,7 @@ const router = createRouter({
       component: () => import('@/views/LoginView.vue'),
       meta: { guestOnly: true },
     },
-    { path: '/:pathMatch(.*)*', redirect: { name: 'dashboard' } },
+    { path: '/:pathMatch(.*)*', redirect: { name: 'main' } },
   ],
 })
 
@@ -25,7 +37,7 @@ router.beforeEach(async (to) => {
   await auth.fetchUser()
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) return { name: 'login' }
-  if (to.meta.guestOnly && auth.isAuthenticated) return { name: 'dashboard' }
+  if (to.meta.guestOnly && auth.isAuthenticated) return { name: 'main' }
 })
 
 export default router
