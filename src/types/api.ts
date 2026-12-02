@@ -753,6 +753,13 @@ export class Api<
          * @default 1
          */
         page?: number;
+        /**
+         * Columna de ordenación; si se omite se ordena por código
+         * @default "nombre"
+         */
+        sort_by?: "nombre";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
       },
       params: RequestParams = {},
     ) =>
@@ -925,6 +932,13 @@ export class Api<
          * @default 1
          */
         page?: number;
+        /**
+         * Columna de ordenación; por defecto nombre
+         * @default "nombre"
+         */
+        sort_by?: "nombre" | "nombre_corto";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
       },
       params: RequestParams = {},
     ) =>
@@ -1097,6 +1111,13 @@ export class Api<
          * @default 1
          */
         page?: number;
+        /**
+         * Columna de ordenación; si se omite se ordena por apellido1 y nombre
+         * @default "nombre"
+         */
+        sort_by?: "nombre" | "apellido1" | "documento" | "die" | "pasaporte";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
       },
       params: RequestParams = {},
     ) =>
@@ -1235,6 +1256,13 @@ export class Api<
          * @default 1
          */
         page?: number;
+        /**
+         * Columna de ordenación; si se omite se ordena por código
+         * @default "nombre"
+         */
+        sort_by?: "nombre";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
       },
       params: RequestParams = {},
     ) =>
@@ -1407,6 +1435,13 @@ export class Api<
          * @default 1
          */
         page?: number;
+        /**
+         * Columna de ordenación; si se omite se ordena por código
+         * @default "nombre"
+         */
+        sort_by?: "nombre" | "nombre_eus";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
       },
       params: RequestParams = {},
     ) =>
@@ -1545,6 +1580,21 @@ export class Api<
          * @default 1
          */
         page?: number;
+        /**
+         * Columna de ordenación; si se omite se ordena por id
+         * @default "cod_alumno"
+         */
+        sort_by?:
+          | "cod_alumno"
+          | "nombre"
+          | "apellido1"
+          | "documento"
+          | "email"
+          | "numero_ss"
+          | "die"
+          | "pasaporte";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
       },
       params: RequestParams = {},
     ) =>

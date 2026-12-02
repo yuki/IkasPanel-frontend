@@ -12,6 +12,10 @@ In administration settings, users can select and save the active academic year. 
 years are loaded from the API, including all pages.
 The generated API client uses Axios and shares the application's authentication settings. Update
 it with `npm run api:types` when the API schema changes.
+The administration students page displays a paginated list using the links returned by the API.
+Its page-size selector offers 15, 30, 50, or 100 results and resets to the first page when changed.
+Students can be sorted by code, name, first surname, or email using the column headers; sorting
+is performed by the API before pagination.
 
 ## Recommended IDE Setup
 

@@ -28,25 +28,25 @@ const navLinks: NavLinkGroup[] = [
             {
                 id: 'dashboard',
                 label: 'dashboard',
-                route: '/',
+                route: 'admin',
                 icon: faChartPie
             },
                 {
                 id: 'matriculations',
                 label: 'matriculations',
-                route: '/matriculations',
+                route: 'adminMatriculations',
                 icon: faGraduationCap,
             },
             {
                 id: 'students',
                 label: 'students',
-                route: '/students',
+                route: 'adminStudents',
                 icon: faUserGraduate
             },
             {
                 id: 'groups',
                 label: 'groups',
-                route: '/groups',
+                route: 'adminGroups',
                 icon: faUsers,
             }
         ]
@@ -57,7 +57,7 @@ const navLinks: NavLinkGroup[] = [
             {
                 id: 'settings',
                 label: 'settings',
-                route: '/admin/settings',
+                route: 'adminSettings',
                 icon: faGear
             }
         ]
@@ -81,7 +81,7 @@ const navLinks: NavLinkGroup[] = [
                         <li v-for="link in group.links" :key="link.id" class="nav-item">
                             <RouterLink
                                 class="nav-link d-flex align-items-center gap-2 "
-                                :to="link.route"
+                                :to="{name: link.route}"
                                 :title="isCollapsed ? t(link.label) : ''"
                             >
                                 <FontAwesomeIcon :icon="link.icon" />

@@ -17,6 +17,24 @@ const router = createRouter({
       meta: { requiresAuth: true, requiresAdmin: true },
     },
     {
+      path: '/admin/students',
+      name: 'adminStudents',
+      component: () => import('@/components/admin/listAllStudents.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
+      path: '/admin/matriculations',
+      name: 'adminMatriculations',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
+      path: '/admin/groups',
+      name: 'adminGroups',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
       path: '/admin/settings',
       name: 'adminSettings',
       component: () => import('@/views/admin/settingsView.vue'),
