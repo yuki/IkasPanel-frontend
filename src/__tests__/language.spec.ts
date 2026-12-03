@@ -31,7 +31,12 @@ describe('idioma de la aplicación', () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        { path: '/admin', component: MainView },
+        { path: '/', name: 'main', component: MainView },
+        { path: '/admin', name: 'admin', component: MainView },
+        ...['adminMatriculations', 'adminStudents', 'adminGroups', 'adminTeachers', 'adminTutors',
+          'adminModules', 'adminCycles', 'adminFamilies', 'adminSettings'].map((name) => ({
+          path: `/${name}`, name, component: MainView,
+        })),
         { path: '/login', name: 'login', component: LoginView },
       ],
     })

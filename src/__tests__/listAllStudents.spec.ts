@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { AxiosHeaders, type AxiosResponse } from 'axios'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { defineComponent, ref } from 'vue'
-import ListAllStudents from '@/components/admin/listAllStudents.vue'
+import ListAllStudents from '@/views/admin/studentsView.vue'
 import PageSizeSelect from '@/components/tables/pageSizeSelect.vue'
 import TablePagination from '@/components/tables/tablePagination.vue'
 import { generatedApi } from '@/services/api'
@@ -46,7 +46,10 @@ function page(currentPage: number, students: Student[], lastPage = 2, perPage = 
 async function mountStudents(path = '/admin/students') {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/admin/students', name: 'adminStudents', component: ListAllStudents }],
+    routes: [
+      { path: '/admin/students', name: 'adminStudents', component: ListAllStudents },
+      { path: '/admin/students/:id', name: 'adminStudentInfo', component: { template: '<div />' } },
+    ],
   })
   await router.push(path)
   await router.isReady()

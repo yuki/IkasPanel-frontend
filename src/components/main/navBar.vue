@@ -48,7 +48,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom sticky-top">
   <div class="container">
     <button class="navbar-toggler nav-link px-3 text-white" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" :aria-label="t('navigation')">
         <span class="navbar-toggler-icon"></span>
@@ -115,6 +115,12 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+@media (min-width: 992px) {
+  .navbar {
+    height: 4rem;
+  }
+}
+
 .theme-icon {
   width: 1.25rem;
   height: 1.25rem;

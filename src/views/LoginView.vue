@@ -24,7 +24,7 @@ async function submit() {
   loading.value = true
   try {
     await auth.login(email.value, password.value)
-    await router.push({ name: 'main' })
+    await router.push({ name: auth.isGod() || auth.isAdmin() ? 'admin' : 'main' })
   } catch (e) {
     if (e instanceof ApiError) error.value = e.message
     else connectionError.value = true

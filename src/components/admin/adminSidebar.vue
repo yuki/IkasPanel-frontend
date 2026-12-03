@@ -3,7 +3,9 @@ import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faChartPie, faUserGraduate, faGraduationCap, faUsers, faGear } from '@fortawesome/free-solid-svg-icons'
+import { faChartPie, faUserGraduate, faGraduationCap, faUsers, faGear, 
+    faPersonChalkboard, faStar, faPeopleRoof, faBrain, faChalkboardUser  } 
+    from '@fortawesome/free-solid-svg-icons'
 import { useLanguage, type MessageKey } from '@/services/language'
 
 const isCollapsed = ref(false)
@@ -32,9 +34,9 @@ const navLinks: NavLinkGroup[] = [
                 icon: faChartPie
             },
                 {
-                id: 'matriculations',
-                label: 'matriculations',
-                route: 'adminMatriculations',
+                id: 'enrollments',
+                label: 'enrollments',
+                route: 'adminEnrollments',
                 icon: faGraduationCap,
             },
             {
@@ -48,6 +50,46 @@ const navLinks: NavLinkGroup[] = [
                 label: 'groups',
                 route: 'adminGroups',
                 icon: faUsers,
+            }
+        ]
+    },
+    {
+        id: 'teachers',
+        links: [
+            {
+                id: 'teachers',
+                label: 'teachers',
+                route: 'adminTeachers',
+                icon: faPersonChalkboard
+            },
+            {
+                id: 'tutors',
+                label: 'tutors',
+                route: 'adminTutors',
+                icon: faStar
+            }
+        ]
+    },
+    {
+        id: 'studies',
+        links: [
+            {
+                id: 'modules',
+                label: 'modules',
+                route: 'adminModules',
+                icon: faChalkboardUser
+            },
+            {
+                id: 'cycles',
+                label: 'cycles',
+                route: 'adminCycles',
+                icon: faBrain
+            },
+            {
+                id: 'families',
+                label: 'professionalFamilies',
+                route: 'adminFamilies',
+                icon: faPeopleRoof
             }
         ]
     },
@@ -67,7 +109,7 @@ const navLinks: NavLinkGroup[] = [
 </script>
 
 <template>
-    <div class="sidebar border-end col-lg-2 p-0 h-1em bg-body-tertiary">
+    <div class="sidebar border-end col-lg-2 p-0 bg-body-tertiary">
         <div class="offcanvas-lg offcanvas-start bg-body-tertiary" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
             <div class="offcanvas-header">
                 <h5 class="offcanvas-title" id="sidebarMenuLabel">Admin - IkasPanel</h5> <button type="button"
@@ -94,31 +136,15 @@ const navLinks: NavLinkGroup[] = [
         </div>
     </div>
 </template>
+
 <style scoped>
-/* .bi {
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-} */
-
 @media (min-width: 992px) {
-  .sidebar {
-    height: 100vh;
-  }
+    .sidebar {
+        position: sticky;
+        top: 4rem;
+        align-self: flex-start;
+        height: calc(100vh - 4rem);
+        overflow-y: auto;
+    }
 }
-
-/* 
-.sidebar .nav-link {
-  font-size: .875rem;
-  font-weight: 500;
-}
-
-.sidebar .nav-link.active {
-  color: #2470dc;
-}
-
-.sidebar-heading {
-  font-size: .75rem;
-} */
-
 </style>

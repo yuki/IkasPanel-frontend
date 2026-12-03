@@ -364,10 +364,10 @@ export interface Cycle {
   codigo: number;
   nombre: string;
   /** @format uuid */
-  family_id: string;
+  family_id: string | null;
   /** @format uuid */
   level_id: string;
-  family: Family;
+  family: Family | null;
   level: Level;
   /** @format date-time */
   created_at?: string;
@@ -379,7 +379,7 @@ export interface CycleInput {
   codigo: number;
   nombre: string;
   /** @format uuid */
-  family_id: string;
+  family_id?: string | null;
   /** @format uuid */
   level_id: string;
 }
@@ -388,7 +388,7 @@ export interface CycleUpdateInput {
   codigo?: number;
   nombre?: string;
   /** @format uuid */
-  family_id?: string;
+  family_id?: string | null;
   /** @format uuid */
   level_id?: string;
 }
@@ -399,9 +399,14 @@ export interface Module {
   codigo: number;
   nombre: string;
   nombre_eus: string;
-  /** @format uuid */
-  cycle_id: string;
-  cycle: Cycle;
+  /** @min 0 */
+  horas?: number | null;
+  /**
+   * Nulo en el módulo especial de código 0.
+   * @format uuid
+   */
+  cycle_id: string | null;
+  cycle: Cycle | null;
   /** @format date-time */
   created_at?: string;
   /** @format date-time */
@@ -409,9 +414,12 @@ export interface Module {
 }
 
 export interface ModuleInput {
+  /** El código 0 está reservado para el módulo especial. */
   codigo: number;
   nombre: string;
   nombre_eus: string;
+  /** @min 0 */
+  horas?: number | null;
   /** @format uuid */
   cycle_id: string;
 }
@@ -420,8 +428,139 @@ export interface ModuleUpdateInput {
   codigo?: number;
   nombre?: string;
   nombre_eus?: string;
+  /** @min 0 */
+  horas?: number | null;
   /** @format uuid */
   cycle_id?: string;
+}
+
+export interface CourseInput {
+  nombre: string;
+}
+
+export interface CourseUpdate {
+  nombre?: string;
+}
+
+export type Course = CourseInput & {
+  /** @format uuid */
+  id: string;
+};
+
+export interface TeachingModeInput {
+  codigo: number;
+  nombre: string;
+}
+
+export interface TeachingModeUpdate {
+  codigo?: number;
+  nombre?: string;
+}
+
+export type TeachingMode = TeachingModeInput & {
+  /** @format uuid */
+  id: string;
+};
+
+export interface EnrollmentModuleInput {
+  /** @format uuid */
+  id: string;
+  /**
+   * Obligatorio únicamente para el módulo especial de código 0.
+   * @format uuid
+   */
+  cycle_id?: string | null;
+  /** @format uuid */
+  course_id?: string | null;
+  convalidada?: boolean | null;
+  exento?: boolean | null;
+  datos_adicionales?: Record<string, any> | null;
+}
+
+export interface EnrollmentUpdate {
+  /** @format uuid */
+  student_id?: string;
+  year_id?: number;
+  indice_solicitud_matricula?: number;
+  numero_solicitud_matricula?: string | null;
+  /** @format date-time */
+  fecha_solicitud_matricula?: string | null;
+  turno?: "Matutino" | "Vespertino" | null;
+  modelo_linguistico?: number | null;
+  estado?: "Matriculado" | "Pendiente de homologar" | null;
+  /** @format uuid */
+  teaching_mode_id?: string | null;
+  /** Datos adicionales compartidos por la matrícula; PATCH combina las claves enviadas. */
+  datos_adicionales?: Record<string, any> | null;
+  /** Si se envía, sustituye los módulos de la matrícula. */
+  modules?: EnrollmentModuleInput[];
+}
+
+export type EnrollmentInput = UtilRequiredKeys<
+  EnrollmentUpdate,
+  "student_id" | "year_id" | "indice_solicitud_matricula"
+>;
+
+export interface StudentEnrollment {
+  /** @format uuid */
+  id: string;
+  /** @format uuid */
+  student_id: string;
+  year_id: number;
+  indice_solicitud_matricula: number;
+  numero_solicitud_matricula?: string | null;
+  fecha_solicitud_matricula?: string | null;
+  turno?: "Matutino" | "Vespertino" | null;
+  modelo_linguistico?: number | null;
+  estado?: "Matriculado" | "Pendiente de homologar" | null;
+  /** @format uuid */
+  teaching_mode_id?: string | null;
+  /** Datos adicionales compartidos por la matrícula. */
+  datos_adicionales?: Record<string, any> | null;
+  student?: Student;
+  year?: Year;
+  teaching_mode?: TeachingMode | null;
+  /** Ciclos distintos asociados a la matrícula, con sus niveles. */
+  cycles: Cycle[];
+}
+
+export interface Enrollment {
+  /** @format uuid */
+  id: string;
+  /** @format uuid */
+  student_id: string;
+  year_id: number;
+  indice_solicitud_matricula: number;
+  numero_solicitud_matricula?: string | null;
+  fecha_solicitud_matricula?: string | null;
+  turno?: "Matutino" | "Vespertino" | null;
+  modelo_linguistico?: number | null;
+  estado?: "Matriculado" | "Pendiente de homologar" | null;
+  /** @format uuid */
+  teaching_mode_id?: string | null;
+  /** Datos adicionales compartidos por la matrícula. */
+  datos_adicionales?: Record<string, any> | null;
+  student?: Student;
+  year?: Year;
+  teaching_mode?: TeachingMode | null;
+  modules?: {
+    /** @format uuid */
+    id?: string;
+    codigo?: number;
+    nombre?: string;
+    pivot?: {
+      /**
+       * Ciclo de la matrícula para el módulo especial de código 0; nulo para módulos normales.
+       * @format uuid
+       */
+      cycle_id?: string | null;
+      /** @format uuid */
+      course_id?: string | null;
+      convalidada?: boolean | null;
+      exento?: boolean | null;
+      datos_adicionales?: Record<string, any> | null;
+    };
+  }[];
 }
 
 import type {
@@ -608,7 +747,7 @@ export class Api<
 > extends HttpClient<SecurityDataType> {
   api = {
     /**
-     * @description Procesa el fichero XLSM de matrículas. Hoja TUTORES (opcional, se procesa después): inserta o actualiza guardians por DIE_TUT (no cambia), vincula con el alumno por COD_ALU (= cod_alumno) y guarda DES_RELACION_TUT en la columna pivote relacion; las columnas no mapeadas se guardan en datos_adicionales del tutor; las filas sin DIE_TUT o con alumno inexistente se reportan como error. Hoja ALUMNOS: la primera fila es la cabecera; cada fila se inserta o actualiza (por cod_alumno) en students. Cabeceras mapeadas, p. ej. NOMBRE_ALU → nombre, APELLIDO1_ALU → apellido1; el resto de columnas se guardan en datos_adicionales. Solo God y Admin.
+     * @description Procesa el fichero XLSM de matrículas. Hoja TUTORES (opcional, se procesa después): inserta o actualiza guardians por DIE_TUT (no cambia), vincula con el alumno por COD_ALU (= cod_alumno) y guarda DES_RELACION_TUT en la columna pivote relacion; las columnas no mapeadas se guardan en datos_adicionales del tutor; las filas sin DIE_TUT o con alumno inexistente se reportan como error. Hoja ALUMNOS: la primera fila es la cabecera; cada fila se inserta o actualiza (por cod_alumno) en students. Cabeceras mapeadas, p. ej. NOMBRE_ALU → nombre, APELLIDO_1_ALU → apellido1; el resto de columnas se guardan en datos_adicionales. La hoja MATRICULAS es opcional y se importa usando el año indicado. Solo God y Admin.
      *
      * @tags Admin
      * @name UploadMatriculas
@@ -622,6 +761,11 @@ export class Api<
          * @format binary
          */
         file: File;
+        /**
+         * Identificador de un año existente
+         * @example 2025
+         */
+        year: number;
       },
       params: RequestParams = {},
     ) =>
@@ -667,6 +811,17 @@ export class Api<
               row?: number;
               errors?: object;
             }[];
+          } | null;
+          /** Resultado de MATRICULAS; null si la hoja no existe. Las columnas no mapeadas se guardan por módulo. */
+          matriculas?: {
+            total_rows?: number;
+            created?: number;
+            updated?: number;
+            failed?: number;
+            empty_rows?: number[];
+            missing_headers?: string[];
+            unmapped_headers?: string[];
+            errors?: object[];
           } | null;
         },
         void
@@ -726,6 +881,148 @@ export class Api<
       this.request<void, void>({
         path: `/api/auth/logout`,
         method: "POST",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Courses
+     * @name 02Eeda67042Dba2D22A517F26Fb8Eaf1
+     * @request GET:/api/courses
+     * @secure
+     */
+    "02Eeda67042Dba2D22A517F26Fb8Eaf1": (
+      query?: {
+        /**
+         * @min 1
+         * @max 100
+         * @default 15
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: Course[];
+        },
+        void
+      >({
+        path: `/api/courses`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Courses
+     * @name A4D6B7E7Be59571034428Ffbb86Aaf0A
+     * @request POST:/api/courses
+     * @secure
+     */
+    a4D6B7E7Be59571034428Ffbb86Aaf0A: (
+      data: CourseInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Course, void>({
+        path: `/api/courses`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Courses
+     * @name C296C0C8738577D66Bdd1332E8684906
+     * @request GET:/api/courses/{course}
+     * @secure
+     */
+    c296C0C8738577D66Bdd1332E8684906: (
+      course: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<Course, void>({
+        path: `/api/courses/${course}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Courses
+     * @name 5F1701987D5321072267C5F888Fd05Af
+     * @request PUT:/api/courses/{course}
+     * @secure
+     */
+    "5F1701987D5321072267C5F888Fd05Af": (
+      course: string,
+      data: CourseInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Course, void>({
+        path: `/api/courses/${course}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Courses
+     * @name D39F5E5260Ceae7153Ecc593Feab500C
+     * @request PATCH:/api/courses/{course}
+     * @secure
+     */
+    d39F5E5260Ceae7153Ecc593Feab500C: (
+      course: string,
+      data: CourseUpdate,
+      params: RequestParams = {},
+    ) =>
+      this.request<Course, void>({
+        path: `/api/courses/${course}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Courses
+     * @name 9419855E165089A432C2Ebb75Bfd74B4
+     * @request DELETE:/api/courses/{course}
+     * @secure
+     */
+    "9419855E165089A432C2Ebb75Bfd74B4": (
+      course: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, void>({
+        path: `/api/courses/${course}`,
+        method: "DELETE",
         secure: true,
         ...params,
       }),
@@ -906,6 +1203,148 @@ export class Api<
         query: query,
         secure: true,
         format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Enrollments
+     * @name E10C9170029Fc2712Ce897B551063Cbf
+     * @request GET:/api/enrollments
+     * @secure
+     */
+    e10C9170029Fc2712Ce897B551063Cbf: (
+      query?: {
+        /**
+         * @min 1
+         * @max 100
+         * @default 15
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: Enrollment[];
+        },
+        void
+      >({
+        path: `/api/enrollments`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Enrollments
+     * @name B5E369B8961E3Cc480E849055F0Fed5E
+     * @request POST:/api/enrollments
+     * @secure
+     */
+    b5E369B8961E3Cc480E849055F0Fed5E: (
+      data: EnrollmentInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Enrollment, void>({
+        path: `/api/enrollments`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Enrollments
+     * @name 2Fcab67E1De57288B1A191Dbda394C51
+     * @request GET:/api/enrollments/{enrollment}
+     * @secure
+     */
+    "2Fcab67E1De57288B1A191Dbda394C51": (
+      enrollment: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<Enrollment, void>({
+        path: `/api/enrollments/${enrollment}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Enrollments
+     * @name 9Cad1F64A2998318F02Cce5Ae60A8Bb0
+     * @request PUT:/api/enrollments/{enrollment}
+     * @secure
+     */
+    "9Cad1F64A2998318F02Cce5Ae60A8Bb0": (
+      enrollment: string,
+      data: EnrollmentInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Enrollment, void>({
+        path: `/api/enrollments/${enrollment}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Si se proporciona modules, sustituye la lista de módulos asociados.
+     *
+     * @tags Enrollments
+     * @name 39Da33Ceb333Db7386280D67D33B856F
+     * @request PATCH:/api/enrollments/{enrollment}
+     * @secure
+     */
+    "39Da33Ceb333Db7386280D67D33B856F": (
+      enrollment: string,
+      data: EnrollmentUpdate,
+      params: RequestParams = {},
+    ) =>
+      this.request<Enrollment, void>({
+        path: `/api/enrollments/${enrollment}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Enrollments
+     * @name C74872C6D928B9Efeb88Ac165800Fced
+     * @request DELETE:/api/enrollments/{enrollment}
+     * @secure
+     */
+    c74872C6D928B9Efeb88Ac165800Fced: (
+      enrollment: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, void>({
+        path: `/api/enrollments/${enrollment}`,
+        method: "DELETE",
+        secure: true,
         ...params,
       }),
 
@@ -1724,6 +2163,187 @@ export class Api<
         method: "GET",
         secure: true,
         format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Students, Enrollments
+     * @name ListStudentEnrollments
+     * @request GET:/api/students/{student}/enrollments
+     * @secure
+     */
+    listStudentEnrollments: (
+      student: string,
+      query?: {
+        /**
+         * Resultados por página (entre 1 y 100; por defecto 15)
+         * @min 1
+         * @max 100
+         * @default 15
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+        /** Orden por año; descendente si se omite. */
+        sort_direction?: "asc" | "desc";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: StudentEnrollment[];
+        },
+        void
+      >({
+        path: `/api/students/${student}/enrollments`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Teaching modes
+     * @name 481B6Da0E4290E45Bc8C00F64C4Df861
+     * @request GET:/api/teaching-modes
+     * @secure
+     */
+    "481B6Da0E4290E45Bc8C00F64C4Df861": (
+      query?: {
+        /**
+         * @min 1
+         * @max 100
+         * @default 15
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: TeachingMode[];
+        },
+        void
+      >({
+        path: `/api/teaching-modes`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Teaching modes
+     * @name 7B7Ff872350019Ccb067C4D8A2591680
+     * @request POST:/api/teaching-modes
+     * @secure
+     */
+    "7B7Ff872350019Ccb067C4D8A2591680": (
+      data: TeachingModeInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<TeachingMode, void>({
+        path: `/api/teaching-modes`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Teaching modes
+     * @name 97B9716B7D9C906199B19D01Fb093B5E
+     * @request GET:/api/teaching-modes/{teaching_mode}
+     * @secure
+     */
+    "97B9716B7D9C906199B19D01Fb093B5E": (
+      teachingMode: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<TeachingMode, void>({
+        path: `/api/teaching-modes/${teachingMode}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Teaching modes
+     * @name B644Ec825Db17B0E2Fcec9A7A83A0F38
+     * @request PUT:/api/teaching-modes/{teaching_mode}
+     * @secure
+     */
+    b644Ec825Db17B0E2Fcec9A7A83A0F38: (
+      teachingMode: string,
+      data: TeachingModeInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<TeachingMode, void>({
+        path: `/api/teaching-modes/${teachingMode}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Teaching modes
+     * @name 624A46949D5Ad5E66598191F483Eb546
+     * @request PATCH:/api/teaching-modes/{teaching_mode}
+     * @secure
+     */
+    "624A46949D5Ad5E66598191F483Eb546": (
+      teachingMode: string,
+      data: TeachingModeUpdate,
+      params: RequestParams = {},
+    ) =>
+      this.request<TeachingMode, void>({
+        path: `/api/teaching-modes/${teachingMode}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Teaching modes
+     * @name 1Dc11Db682E8Ab5F68C081A52E8366Cb
+     * @request DELETE:/api/teaching-modes/{teaching_mode}
+     * @secure
+     */
+    "1Dc11Db682E8Ab5F68C081A52E8366Cb": (
+      teachingMode: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, void>({
+        path: `/api/teaching-modes/${teachingMode}`,
+        method: "DELETE",
+        secure: true,
         ...params,
       }),
 

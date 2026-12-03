@@ -13,32 +13,76 @@ const router = createRouter({
     {
       path: '/admin',
       name: 'admin',
-      component: () => import('@/views/MainView.vue'),
+      component: () => import('@/views/AdminView.vue'),
       meta: { requiresAuth: true, requiresAdmin: true },
-    },
-    {
-      path: '/admin/students',
-      name: 'adminStudents',
-      component: () => import('@/components/admin/listAllStudents.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true },
-    },
-    {
-      path: '/admin/matriculations',
-      name: 'adminMatriculations',
-      component: () => import('@/views/MainView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true },
-    },
-    {
-      path: '/admin/groups',
-      name: 'adminGroups',
-      component: () => import('@/views/MainView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true },
-    },
-    {
-      path: '/admin/settings',
-      name: 'adminSettings',
-      component: () => import('@/views/admin/settingsView.vue'),
-      meta: { requiresAuth: true, requiresAdmin: true },
+      children: [
+        {
+          path: 'cycles',
+          name: 'adminCycles',
+          component: () => import('@/views/admin/cyclesView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'families',
+          name: 'adminFamilies',
+          component: () => import('@/views/admin/familiesView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'modules',
+          name: 'adminModules',
+          component: () => import('@/views/admin/modulesView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'students',
+          name: 'adminStudents',
+          component: () => import('@/views/admin/studentsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'students/:id',
+          name: 'adminStudentInfo',
+          component: () => import('@/components/studentInfo.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'enrollments',
+          name: 'adminEnrollments',
+          component: () => import('@/views/admin/enrollmentsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'enrollments/:id',
+          name: 'adminEnrollmentInfo',
+          component: () => import('@/views/admin/enrollmentInfoView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'teachers',
+          name: 'adminTeachers',
+          component: () => import('@/views/admin/teachersView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'tutors',
+          name: 'adminTutors',
+          component: () => import('@/views/admin/tutorsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'groups',
+          name: 'adminGroups',
+          component: () => import('@/views/MainView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'settings',
+          name: 'adminSettings',
+          component: () => import('@/views/admin/settingsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+      ]
     },
     {
       path: '/login',

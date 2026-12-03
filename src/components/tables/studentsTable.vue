@@ -29,9 +29,9 @@ const { t } = useLanguage()
         </tr>
       </thead>
       <tbody class="table-group-divider">
-        <tr v-for="student in students" :key="student.id">
+        <tr v-for="student in students" :key="student.id" class="position-relative">
           <td>{{ student.cod_alumno }}</td>
-          <td>{{ student.nombre }}</td>
+          <td><RouterLink class="stretched-link" :to="{ name: 'adminStudentInfo', params: { id: student.id }, query: $route.query }">{{ student.nombre }}</RouterLink></td>
           <td>{{ student.apellido1 }}</td>
           <td>{{ student.apellido2 }}</td>
           <td>{{ student.email }}</td>
