@@ -465,11 +465,6 @@ export type TeachingMode = TeachingModeInput & {
 export interface EnrollmentModuleInput {
   /** @format uuid */
   id: string;
-  /**
-   * Obligatorio únicamente para el módulo especial de código 0.
-   * @format uuid
-   */
-  cycle_id?: string | null;
   /** @format uuid */
   course_id?: string | null;
   convalidada?: boolean | null;
@@ -481,6 +476,11 @@ export interface EnrollmentUpdate {
   /** @format uuid */
   student_id?: string;
   year_id?: number;
+  /**
+   * Ciclo de la matrícula; todos los módulos (salvo el de código 0) deben pertenecer a él.
+   * @format uuid
+   */
+  cycle_id?: string;
   indice_solicitud_matricula?: number;
   numero_solicitud_matricula?: string | null;
   /** @format date-time */
@@ -498,7 +498,7 @@ export interface EnrollmentUpdate {
 
 export type EnrollmentInput = UtilRequiredKeys<
   EnrollmentUpdate,
-  "student_id" | "year_id" | "indice_solicitud_matricula"
+  "student_id" | "year_id" | "cycle_id" | "indice_solicitud_matricula"
 >;
 
 export interface StudentEnrollment {
@@ -507,6 +507,8 @@ export interface StudentEnrollment {
   /** @format uuid */
   student_id: string;
   year_id: number;
+  /** @format uuid */
+  cycle_id?: string | null;
   indice_solicitud_matricula: number;
   numero_solicitud_matricula?: string | null;
   fecha_solicitud_matricula?: string | null;
@@ -520,8 +522,7 @@ export interface StudentEnrollment {
   student?: Student;
   year?: Year;
   teaching_mode?: TeachingMode | null;
-  /** Ciclos distintos asociados a la matrícula, con sus niveles. */
-  cycles: Cycle[];
+  cycle?: Cycle | null;
 }
 
 export interface Enrollment {
@@ -530,6 +531,8 @@ export interface Enrollment {
   /** @format uuid */
   student_id: string;
   year_id: number;
+  /** @format uuid */
+  cycle_id?: string | null;
   indice_solicitud_matricula: number;
   numero_solicitud_matricula?: string | null;
   fecha_solicitud_matricula?: string | null;
@@ -542,6 +545,7 @@ export interface Enrollment {
   datos_adicionales?: Record<string, any> | null;
   student?: Student;
   year?: Year;
+  cycle?: Cycle | null;
   teaching_mode?: TeachingMode | null;
   modules?: {
     /** @format uuid */
@@ -549,11 +553,6 @@ export interface Enrollment {
     codigo?: number;
     nombre?: string;
     pivot?: {
-      /**
-       * Ciclo de la matrícula para el módulo especial de código 0; nulo para módulos normales.
-       * @format uuid
-       */
-      cycle_id?: string | null;
       /** @format uuid */
       course_id?: string | null;
       convalidada?: boolean | null;
@@ -889,11 +888,11 @@ export class Api<
      * No description
      *
      * @tags Courses
-     * @name 02Eeda67042Dba2D22A517F26Fb8Eaf1
+     * @name ListCourses
      * @request GET:/api/courses
      * @secure
      */
-    "02Eeda67042Dba2D22A517F26Fb8Eaf1": (
+    listCourses: (
       query?: {
         /**
          * @min 1
@@ -924,14 +923,11 @@ export class Api<
      * No description
      *
      * @tags Courses
-     * @name A4D6B7E7Be59571034428Ffbb86Aaf0A
+     * @name CreateCourse
      * @request POST:/api/courses
      * @secure
      */
-    a4D6B7E7Be59571034428Ffbb86Aaf0A: (
-      data: CourseInput,
-      params: RequestParams = {},
-    ) =>
+    createCourse: (data: CourseInput, params: RequestParams = {}) =>
       this.request<Course, void>({
         path: `/api/courses`,
         method: "POST",
@@ -946,14 +942,11 @@ export class Api<
      * No description
      *
      * @tags Courses
-     * @name C296C0C8738577D66Bdd1332E8684906
+     * @name ShowCourse
      * @request GET:/api/courses/{course}
      * @secure
      */
-    c296C0C8738577D66Bdd1332E8684906: (
-      course: string,
-      params: RequestParams = {},
-    ) =>
+    showCourse: (course: string, params: RequestParams = {}) =>
       this.request<Course, void>({
         path: `/api/courses/${course}`,
         method: "GET",
@@ -966,11 +959,11 @@ export class Api<
      * No description
      *
      * @tags Courses
-     * @name 5F1701987D5321072267C5F888Fd05Af
+     * @name ReplaceCourse
      * @request PUT:/api/courses/{course}
      * @secure
      */
-    "5F1701987D5321072267C5F888Fd05Af": (
+    replaceCourse: (
       course: string,
       data: CourseInput,
       params: RequestParams = {},
@@ -989,11 +982,11 @@ export class Api<
      * No description
      *
      * @tags Courses
-     * @name D39F5E5260Ceae7153Ecc593Feab500C
+     * @name UpdateCourse
      * @request PATCH:/api/courses/{course}
      * @secure
      */
-    d39F5E5260Ceae7153Ecc593Feab500C: (
+    updateCourse: (
       course: string,
       data: CourseUpdate,
       params: RequestParams = {},
@@ -1012,14 +1005,11 @@ export class Api<
      * No description
      *
      * @tags Courses
-     * @name 9419855E165089A432C2Ebb75Bfd74B4
+     * @name DeleteCourse
      * @request DELETE:/api/courses/{course}
      * @secure
      */
-    "9419855E165089A432C2Ebb75Bfd74B4": (
-      course: string,
-      params: RequestParams = {},
-    ) =>
+    deleteCourse: (course: string, params: RequestParams = {}) =>
       this.request<void, void>({
         path: `/api/courses/${course}`,
         method: "DELETE",
@@ -1210,11 +1200,11 @@ export class Api<
      * No description
      *
      * @tags Enrollments
-     * @name E10C9170029Fc2712Ce897B551063Cbf
+     * @name ListEnrollments
      * @request GET:/api/enrollments
      * @secure
      */
-    e10C9170029Fc2712Ce897B551063Cbf: (
+    listEnrollments: (
       query?: {
         /**
          * @min 1
@@ -1224,6 +1214,22 @@ export class Api<
         per_page?: number;
         /** @min 1 */
         page?: number;
+        /** Filtra las matrículas por año. */
+        year?: number;
+        /** Columna de ordenación; si se omite se ordena por indice_solicitud_matricula */
+        sort_by?:
+          | "year"
+          | "turno"
+          | "indice_solicitud_matricula"
+          | "numero_solicitud_matricula"
+          | "modelo_linguistico"
+          | "student.apellido1"
+          | "student.cod_alumno"
+          | "student.documento"
+          | "cycle.nombre"
+          | "level.nombre";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
       },
       params: RequestParams = {},
     ) =>
@@ -1245,14 +1251,11 @@ export class Api<
      * No description
      *
      * @tags Enrollments
-     * @name B5E369B8961E3Cc480E849055F0Fed5E
+     * @name CreateEnrollment
      * @request POST:/api/enrollments
      * @secure
      */
-    b5E369B8961E3Cc480E849055F0Fed5E: (
-      data: EnrollmentInput,
-      params: RequestParams = {},
-    ) =>
+    createEnrollment: (data: EnrollmentInput, params: RequestParams = {}) =>
       this.request<Enrollment, void>({
         path: `/api/enrollments`,
         method: "POST",
@@ -1267,14 +1270,11 @@ export class Api<
      * No description
      *
      * @tags Enrollments
-     * @name 2Fcab67E1De57288B1A191Dbda394C51
+     * @name ShowEnrollment
      * @request GET:/api/enrollments/{enrollment}
      * @secure
      */
-    "2Fcab67E1De57288B1A191Dbda394C51": (
-      enrollment: string,
-      params: RequestParams = {},
-    ) =>
+    showEnrollment: (enrollment: string, params: RequestParams = {}) =>
       this.request<Enrollment, void>({
         path: `/api/enrollments/${enrollment}`,
         method: "GET",
@@ -1287,11 +1287,11 @@ export class Api<
      * No description
      *
      * @tags Enrollments
-     * @name 9Cad1F64A2998318F02Cce5Ae60A8Bb0
+     * @name ReplaceEnrollment
      * @request PUT:/api/enrollments/{enrollment}
      * @secure
      */
-    "9Cad1F64A2998318F02Cce5Ae60A8Bb0": (
+    replaceEnrollment: (
       enrollment: string,
       data: EnrollmentInput,
       params: RequestParams = {},
@@ -1310,11 +1310,11 @@ export class Api<
      * @description Si se proporciona modules, sustituye la lista de módulos asociados.
      *
      * @tags Enrollments
-     * @name 39Da33Ceb333Db7386280D67D33B856F
+     * @name UpdateEnrollment
      * @request PATCH:/api/enrollments/{enrollment}
      * @secure
      */
-    "39Da33Ceb333Db7386280D67D33B856F": (
+    updateEnrollment: (
       enrollment: string,
       data: EnrollmentUpdate,
       params: RequestParams = {},
@@ -1333,14 +1333,11 @@ export class Api<
      * No description
      *
      * @tags Enrollments
-     * @name C74872C6D928B9Efeb88Ac165800Fced
+     * @name DeleteEnrollment
      * @request DELETE:/api/enrollments/{enrollment}
      * @secure
      */
-    c74872C6D928B9Efeb88Ac165800Fced: (
-      enrollment: string,
-      params: RequestParams = {},
-    ) =>
+    deleteEnrollment: (enrollment: string, params: RequestParams = {}) =>
       this.request<void, void>({
         path: `/api/enrollments/${enrollment}`,
         method: "DELETE",
@@ -2209,11 +2206,11 @@ export class Api<
      * No description
      *
      * @tags Teaching modes
-     * @name 481B6Da0E4290E45Bc8C00F64C4Df861
+     * @name ListTeachingModes
      * @request GET:/api/teaching-modes
      * @secure
      */
-    "481B6Da0E4290E45Bc8C00F64C4Df861": (
+    listTeachingModes: (
       query?: {
         /**
          * @min 1
@@ -2244,14 +2241,11 @@ export class Api<
      * No description
      *
      * @tags Teaching modes
-     * @name 7B7Ff872350019Ccb067C4D8A2591680
+     * @name CreateTeachingMode
      * @request POST:/api/teaching-modes
      * @secure
      */
-    "7B7Ff872350019Ccb067C4D8A2591680": (
-      data: TeachingModeInput,
-      params: RequestParams = {},
-    ) =>
+    createTeachingMode: (data: TeachingModeInput, params: RequestParams = {}) =>
       this.request<TeachingMode, void>({
         path: `/api/teaching-modes`,
         method: "POST",
@@ -2266,14 +2260,11 @@ export class Api<
      * No description
      *
      * @tags Teaching modes
-     * @name 97B9716B7D9C906199B19D01Fb093B5E
+     * @name ShowTeachingMode
      * @request GET:/api/teaching-modes/{teaching_mode}
      * @secure
      */
-    "97B9716B7D9C906199B19D01Fb093B5E": (
-      teachingMode: string,
-      params: RequestParams = {},
-    ) =>
+    showTeachingMode: (teachingMode: string, params: RequestParams = {}) =>
       this.request<TeachingMode, void>({
         path: `/api/teaching-modes/${teachingMode}`,
         method: "GET",
@@ -2286,11 +2277,11 @@ export class Api<
      * No description
      *
      * @tags Teaching modes
-     * @name B644Ec825Db17B0E2Fcec9A7A83A0F38
+     * @name ReplaceTeachingMode
      * @request PUT:/api/teaching-modes/{teaching_mode}
      * @secure
      */
-    b644Ec825Db17B0E2Fcec9A7A83A0F38: (
+    replaceTeachingMode: (
       teachingMode: string,
       data: TeachingModeInput,
       params: RequestParams = {},
@@ -2309,11 +2300,11 @@ export class Api<
      * No description
      *
      * @tags Teaching modes
-     * @name 624A46949D5Ad5E66598191F483Eb546
+     * @name UpdateTeachingMode
      * @request PATCH:/api/teaching-modes/{teaching_mode}
      * @secure
      */
-    "624A46949D5Ad5E66598191F483Eb546": (
+    updateTeachingMode: (
       teachingMode: string,
       data: TeachingModeUpdate,
       params: RequestParams = {},
@@ -2332,14 +2323,11 @@ export class Api<
      * No description
      *
      * @tags Teaching modes
-     * @name 1Dc11Db682E8Ab5F68C081A52E8366Cb
+     * @name DeleteTeachingMode
      * @request DELETE:/api/teaching-modes/{teaching_mode}
      * @secure
      */
-    "1Dc11Db682E8Ab5F68C081A52E8366Cb": (
-      teachingMode: string,
-      params: RequestParams = {},
-    ) =>
+    deleteTeachingMode: (teachingMode: string, params: RequestParams = {}) =>
       this.request<void, void>({
         path: `/api/teaching-modes/${teachingMode}`,
         method: "DELETE",

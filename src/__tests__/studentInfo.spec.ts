@@ -39,10 +39,8 @@ const enrollment: StudentEnrollment = {
   id: 'enrollment-1', student_id: 'student-1', year_id: 2025,
   indice_solicitud_matricula: 42, numero_solicitud_matricula: 'SOL-42',
   estado: 'Matriculado', turno: 'Matutino', teaching_mode: { codigo: 1, id: 'mode-1', nombre: 'Presencial' },
-  cycles: [
-    { id: 'cycle-1', codigo: 1, nombre: 'Informática', family_id: null, level_id: 'level-1', family: null, level: { id: 'level-1', codigo: 1, nombre: 'Grado superior' } },
-    { id: 'cycle-2', codigo: 2, nombre: 'Administración', family_id: null, level_id: 'level-2', family: null, level: { id: 'level-2', codigo: 2, nombre: 'Grado medio' } },
-  ],
+  cycle_id: 'cycle-1',
+  cycle: { id: 'cycle-1', codigo: 1, nombre: 'Informática', family_id: null, level_id: 'level-1', family: null, level: { id: 'level-1', codigo: 1, nombre: 'Grado superior' } },
 }
 
 async function setup(path: string) {
@@ -144,11 +142,10 @@ describe('ficha del alumno', () => {
     expect(wrapper.text()).toContain('Miren García')
     expect(wrapper.text()).toContain('madre')
     expect(wrapper.text()).toContain('miren@example.com')
-    expect(wrapper.text()).toContain('SOL-42')
     const cells = wrapper.get('tbody tr').findAll('td')
-    expect(cells[1]!.text()).toBe('InformáticaAdministración')
-    expect(cells[2]!.text()).toBe('Grado superiorGrado medio')
-    expect(cells[3]!.text()).toBe('42')
+    expect(cells[1]!.text()).toBe('Informática')
+    expect(cells[2]!.text()).toBe('Grado superior')
+    expect(cells[3]!.text()).toBe('Matriculado')
     useLanguage().setLanguage('eu')
     await wrapper.vm.$nextTick()
     expect(wrapper.text()).toContain('Legezko tutoreak')
@@ -212,7 +209,7 @@ describe('ficha del alumno', () => {
   it('enlaza cada matrícula a su ficha y muestra ciclos vacíos sin confundirlos con el índice', async () => {
     vi.spyOn(generatedApi.api, 'showStudent').mockResolvedValue(response(student))
     vi.mocked(generatedApi.api.listStudentEnrollments).mockResolvedValue(response(enrollmentResult([
-      enrollment, { ...enrollment, id: 'enrollment-2', year_id: 2024, indice_solicitud_matricula: 7, cycles: [] },
+      enrollment, { ...enrollment, id: 'enrollment-2', year_id: 2024, indice_solicitud_matricula: 7, cycle_id: null, cycle: null },
     ])))
     const { router, wrapper } = await setup('/admin/students/student-1')
     await flushPromises()
@@ -220,7 +217,7 @@ describe('ficha del alumno', () => {
     const emptyCells = rows[1]!.findAll('td')
     expect(emptyCells[1]!.text()).toBe('—')
     expect(emptyCells[2]!.text()).toBe('—')
-    expect(emptyCells[3]!.text()).toBe('7')
+    expect(emptyCells[3]!.text()).toBe('Matriculado')
     const link = rows[1]!.get('a')
     expect(link.attributes('href')).toBe('/admin/enrollments/enrollment-2')
     expect(link.attributes('aria-label')).toContain('7')

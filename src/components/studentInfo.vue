@@ -267,9 +267,6 @@ onUnmounted(() => { requestId++ })
                     <th scope="col">{{ t('academicYear') }}</th>
                     <th scope="col">{{ t('cycles') }}</th>
                     <th scope="col">{{ t('level') }}</th>
-                    <th scope="col">{{ t('applicationIndex') }}</th>
-                    <th scope="col">{{ t('applicationNumber') }}</th>
-                    <th scope="col">{{ t('applicationDate') }}</th>
                     <th scope="col">{{ t('enrollmentStatus') }}</th>
                     <th scope="col">{{ t('teachingMode') }}</th>
                     <th scope="col">{{ t('shift') }}</th>
@@ -283,21 +280,8 @@ onUnmounted(() => { requestId++ })
                           {{ enrollment.year_id }}
                         </RouterLink>
                       </td>
-                      <td>
-                        <template v-if="enrollment.cycles.length">
-                          <div v-for="cycle in enrollment.cycles" :key="cycle.id" class="text-nowrap">{{ cycle.nombre }}</div>
-                        </template>
-                        <template v-else>—</template>
-                      </td>
-                      <td>
-                        <template v-if="enrollment.cycles.length">
-                          <div v-for="cycle in enrollment.cycles" :key="cycle.id" class="text-nowrap">{{ cycle.level.nombre }}</div>
-                        </template>
-                        <template v-else>—</template>
-                      </td>
-                      <td>{{ enrollment.indice_solicitud_matricula }}</td>
-                      <td>{{ display(enrollment.numero_solicitud_matricula) }}</td>
-                      <td>{{ display(enrollment.fecha_solicitud_matricula) }}</td>
+                      <td class="text-nowrap">{{ display(enrollment.cycle?.nombre) }}</td>
+                      <td class="text-nowrap">{{ display(enrollment.cycle?.level?.nombre) }}</td>
                       <td>{{ enrollmentStatus(enrollment.estado) }}</td>
                       <td>{{ display(enrollment.teaching_mode?.nombre) }}</td>
                       <td>{{ enrollmentShift(enrollment.turno) }}</td>
