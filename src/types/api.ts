@@ -487,7 +487,8 @@ export interface EnrollmentUpdate {
   fecha_solicitud_matricula?: string | null;
   turno?: "Matutino" | "Vespertino" | null;
   modelo_linguistico?: number | null;
-  estado?: "Matriculado" | "Pendiente de homologar" | null;
+  /** Estado existente en el catálogo de matrículas. */
+  estado?: string | null;
   /** @format uuid */
   teaching_mode_id?: string | null;
   /** Datos adicionales compartidos por la matrícula; PATCH combina las claves enviadas. */
@@ -514,7 +515,8 @@ export interface StudentEnrollment {
   fecha_solicitud_matricula?: string | null;
   turno?: "Matutino" | "Vespertino" | null;
   modelo_linguistico?: number | null;
-  estado?: "Matriculado" | "Pendiente de homologar" | null;
+  estado?: string | null;
+  enrollment_state_id?: number | null;
   /** @format uuid */
   teaching_mode_id?: string | null;
   /** Datos adicionales compartidos por la matrícula. */
@@ -538,7 +540,8 @@ export interface Enrollment {
   fecha_solicitud_matricula?: string | null;
   turno?: "Matutino" | "Vespertino" | null;
   modelo_linguistico?: number | null;
-  estado?: "Matriculado" | "Pendiente de homologar" | null;
+  estado?: string | null;
+  enrollment_state_id?: number | null;
   /** @format uuid */
   teaching_mode_id?: string | null;
   /** Datos adicionales compartidos por la matrícula. */
@@ -776,6 +779,11 @@ export class Api<
             created?: number;
             updated?: number;
             failed?: number;
+            /**
+             * Tiempo de procesamiento de ALUMNOS en segundos.
+             * @format double
+             */
+            tiempo?: number;
             /** Filas completamente vacías, omitidas */
             empty_rows?: number[];
             /** Filas cuyo cod_alumno ya apareció antes en el fichero (se cuentan como updated, no created) */
@@ -802,6 +810,11 @@ export class Api<
             /** Tutores existentes (mismo DIE_TUT) actualizados */
             updated?: number;
             failed?: number;
+            /**
+             * Tiempo de procesamiento de TUTORES en segundos.
+             * @format double
+             */
+            tiempo?: number;
             empty_rows?: number[];
             missing_headers?: string[];
             /** Cabeceras no mapeadas ni ignoradas; se guardan en datos_adicionales */
@@ -817,6 +830,11 @@ export class Api<
             created?: number;
             updated?: number;
             failed?: number;
+            /**
+             * Tiempo de procesamiento de MATRICULAS en segundos.
+             * @format double
+             */
+            tiempo?: number;
             empty_rows?: number[];
             missing_headers?: string[];
             unmapped_headers?: string[];

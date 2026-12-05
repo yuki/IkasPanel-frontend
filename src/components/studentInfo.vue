@@ -275,7 +275,7 @@ onUnmounted(() => { requestId++ })
                   <tbody>
                     <tr v-for="enrollment in enrollments.data" :key="enrollment.id">
                       <td>
-                        <RouterLink class="stretched-link" :to="{ name: 'adminEnrollmentInfo', params: { id: enrollment.id } }"
+                        <RouterLink  :to="{ name: 'adminEnrollmentInfo', params: { id: enrollment.id } }"
                                     :aria-label="`${t('enrollmentDetails')}: ${enrollment.year_id}, ${t('applicationIndex')} ${enrollment.indice_solicitud_matricula}`">
                           {{ enrollment.year_id }}
                         </RouterLink>

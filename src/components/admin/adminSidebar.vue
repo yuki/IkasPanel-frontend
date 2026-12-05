@@ -134,7 +134,7 @@ const navLinks: NavLinkGroup[] = [
 
             <div class="offcanvas-body d-md-flex flex-column p-0 pt-lg-3 overflow-y-auto">
                 <div class="px-3 mb-3 pb-3 border-bottom">
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-4">
                         <label for="sidebar-year" class="form-label mb-0 flex-shrink-0">{{ t('course') }}</label>
                         <select id="sidebar-year" v-model="selectedYear" class="form-select" :disabled="!yearOptions.length">
                             <option v-for="year in yearOptions" :key="year" :value="year">{{ year }}</option>

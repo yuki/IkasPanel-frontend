@@ -8,15 +8,15 @@ const auth = useAuthStore()
 const route = useRoute()
 </script>
 <template>
-  <NavBar />
+  <NavBar v-if="auth.user" />
 
   <div class="container-fluid">
     <div class="row">
 
       <AdminSidebar v-if="route.path.startsWith('/admin') && auth.user && (auth.isGod() || auth.isAdmin())" />
 
-      <main id="dashboard" class="container col-md-9 ms-sm-auto col-lg-10 p-5">
-        <RouterView />
+      <main id="main" class="container col-md-9 ms-sm-auto col-lg-10">
+        <RouterView class="p-5"/>
       </main>
 
     </div>

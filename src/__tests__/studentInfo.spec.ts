@@ -53,6 +53,7 @@ async function setup(path: string) {
         template: '<StudentsTable :students="students" :sort-by="null" sort-direction="asc" />',
       }) },
       { path: '/admin/students/:id', name: 'adminStudentInfo', component: StudentInfo },
+      { path: '/admin/enrollments', name: 'adminEnrollments', component: { template: '<div />' } },
       { path: '/admin/enrollments/:id', name: 'adminEnrollmentInfo', component: EnrollmentInfoView },
     ],
   })
@@ -225,7 +226,6 @@ describe('ficha del alumno', () => {
     await flushPromises()
     expect(router.currentRoute.value.name).toBe('adminEnrollmentInfo')
     expect(router.currentRoute.value.params.id).toBe('enrollment-2')
-    expect(wrapper.text()).toContain('La ficha de matrícula estará disponible próximamente.')
     wrapper.unmount()
   })
 })

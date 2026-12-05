@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { generatedApi } from '@/services/api'
 import { useLanguage, type MessageKey } from '@/services/language'
+import { fetchAllYears } from '@/services/years'
 import type { Year } from '@/types/api'
 
 const { t } = useLanguage()
@@ -18,19 +19,7 @@ async function loadYears() {
   loading.value = true
   error.value = null
   try {
-    const result: Year[] = []
-    let page = 1
-    let hasMore = true
-    while (hasMore) {
-      const { data } = await generatedApi.api.listYears({ per_page: 100, page })
-      if (!Array.isArray(data.data) || data.current_page !== page ||
-          !Number.isSafeInteger(data.last_page) || data.last_page < 1) {
-        throw new Error('Invalid years pagination response')
-      }
-      result.push(...data.data)
-      hasMore = page < data.last_page
-      page++
-    }
+    const result = await fetchAllYears()
     years.value = result
     active.value = result.find((year) => year.activo)?.id ?? null
     selected.value = active.value

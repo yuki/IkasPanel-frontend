@@ -86,7 +86,7 @@ describe('listado de matrículas', () => {
 
   it('prioriza el ancho del nombre del alumno y trunca el nombre largo del ciclo', async () => {
     sessionStorage.setItem('selectedYear', '2025')
-    const cycleName = 'Ciclo formativo de desarrollo avanzado'
+    const cycleName = 'Ciclo formativo de grado superior en desarrollo de aplicaciones multiplataforma'
     vi.spyOn(generatedApi.api, 'listEnrollments').mockResolvedValue(page([
       enrollment('enrollment-1', {
         student: {
@@ -105,7 +105,7 @@ describe('listado de matrículas', () => {
     const row = wrapper.get('tbody tr')
     expect(row.find('td.student-column').text()).toBe('Ane García Martínez')
     expect(row.find('td.student-column').classes()).toContain('student-column')
-    expect(row.find('td.cycle-column').text()).toBe('Ciclo formativo de d...')
+    expect(row.find('td.cycle-column').text()).toBe(`${Array.from(cycleName).slice(0, 50).join('')}...`)
     expect(row.find('td.cycle-column').attributes('title')).toBe(cycleName)
     wrapper.unmount()
   })

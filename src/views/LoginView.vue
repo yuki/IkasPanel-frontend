@@ -35,7 +35,7 @@ async function submit() {
 </script>
 
 <template>
-  <main class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+  <main class="container min-vh-100 d-flex align-items-center justify-content-center">
     <div class="d-flex w-100 flex-column align-items-center">
       <img id="logo" :src="`${imageBase}${resolvedTheme === 'dark' ? 'logo-white.svg' : 'logo.svg'}`" 
           alt="logo" class="img-fluid mb-4" width="300" 

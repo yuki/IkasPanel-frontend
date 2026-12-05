@@ -33,7 +33,7 @@ describe('idioma de la aplicación', () => {
       routes: [
         { path: '/', name: 'main', component: MainView },
         { path: '/admin', name: 'admin', component: MainView },
-        ...['adminMatriculations', 'adminStudents', 'adminGroups', 'adminTeachers', 'adminTutors',
+        ...['adminEnrollments', 'adminStudents', 'adminGroups', 'adminTeachers', 'adminTutors',
           'adminModules', 'adminCycles', 'adminFamilies', 'adminSettings'].map((name) => ({
           path: `/${name}`, name, component: MainView,
         })),
