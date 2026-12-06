@@ -3,8 +3,10 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faChartPie, faUserGraduate, faGraduationCap, faUsers, faGear, 
-    faPersonChalkboard, faStar, faPeopleRoof, faBrain, faChalkboardUser  } 
+import {
+    faChartPie, faUserGraduate, faGraduationCap, faUsers, faGear,
+    faPersonChalkboard, faStar, faPeopleRoof, faBrain, faChalkboardUser
+}
     from '@fortawesome/free-solid-svg-icons'
 import { useLanguage, type MessageKey } from '@/services/language'
 import { useYearStore } from '@/stores/year'
@@ -48,7 +50,7 @@ const navLinks: NavLinkGroup[] = [
                 route: 'admin',
                 icon: faChartPie
             },
-                {
+            {
                 id: 'enrollments',
                 label: 'enrollments',
                 route: 'adminEnrollments',
@@ -132,29 +134,31 @@ const navLinks: NavLinkGroup[] = [
                     :aria-label="t('close')"></button>
             </div>
 
-            <div class="offcanvas-body d-md-flex flex-column p-0 pt-lg-3 overflow-y-auto">
-                <div class="px-3 mb-3 pb-3 border-bottom">
-                    <div class="d-flex align-items-center gap-4">
-                        <label for="sidebar-year" class="form-label mb-0 flex-shrink-0">{{ t('course') }}</label>
-                        <select id="sidebar-year" v-model="selectedYear" class="form-select" :disabled="!yearOptions.length">
+            <div class="offcanvas-body d-md-flex flex-column overflow-y-auto">
+                <div class="border-bottom p-3">
+                    <div class="d-flex align-items-center gap-4 justify-content-evenly">
+                        <span for="sidebar-year" class="form-label fs-3 mb-0 ">{{ t('course') }}</span>
+                        <select id="sidebar-year" v-model="selectedYear" class="form-select  w-50"
+                            :disabled="!yearOptions.length">
                             <option v-for="year in yearOptions" :key="year" :value="year">{{ year }}</option>
                         </select>
                     </div>
                     <div v-if="yearStore.error" class="form-text text-danger" role="alert">
                         {{ t('yearsLoadError') }}
-                        <button type="button" class="btn btn-link btn-sm p-0 align-baseline" @click="yearStore.loadYears()">{{ t('retry') }}</button>
+                        <button type="button" class="btn btn-link btn-sm p-0 align-baseline"
+                            @click="yearStore.loadYears()">{{ t('retry') }}</button>
                     </div>
                 </div>
-                <div v-for="group in navLinks" :key="group.id" class="nav-group mb-3 pb-3 border-bottom">
-                    <ul class="nav flex-column">
-                        <li v-for="link in group.links" :key="link.id" class="nav-item">
+                <div v-for="group in navLinks" :key="group.id" class="border-bottom">
+                    <ul class="nav nav-pills flex-column py-3">
+                        <li v-for="link in group.links" :key="link.id" class="nav-item px-4">
                             <RouterLink
-                                class="nav-link d-flex align-items-center gap-2 "
-                                :to="{name: link.route}"
-                                :title="isCollapsed ? t(link.label) : ''"
-                            >
-                                <FontAwesomeIcon :icon="link.icon" />
-                                <span class="nav-label">{{ t(link.label) }}</span>
+                                :class="'nav-link gap-2 d-flex align-items-center ' + ($route.name !==  link.route ? 'link-body-emphasis' : '')" 
+                                :exactActiveClass="'active'"
+                                :to="{ name: link.route }" 
+                                :title="isCollapsed ? t(link.label) : ''">
+                                    <FontAwesomeIcon :icon="link.icon" />
+                                    <span class="nav-label">{{ t(link.label) }}</span>
                             </RouterLink>
                         </li>
                     </ul>
@@ -165,6 +169,9 @@ const navLinks: NavLinkGroup[] = [
 </template>
 
 <style scoped>
+.sidebar {
+    max-width: 15%;
+}
 @media (min-width: 992px) {
     .sidebar {
         position: sticky;

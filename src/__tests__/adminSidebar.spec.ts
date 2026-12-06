@@ -19,10 +19,16 @@ function yearsResponse(data: Year[]) {
 
 const years: Year[] = [{ id: 2024, activo: false }, { id: 2025, activo: true }, { id: 2026, activo: false }]
 
-function mountSidebar() {
+function mountSidebar(routeName = 'admin') {
   const pinia = createPinia()
   setActivePinia(pinia)
-  return mount(AdminSidebar, { global: { plugins: [pinia], stubs: { RouterLink: RouterLinkStub } } })
+  return mount(AdminSidebar, {
+    global: {
+      plugins: [pinia],
+      stubs: { RouterLink: RouterLinkStub },
+      mocks: { $route: { name: routeName } },
+    },
+  })
 }
 
 describe('sidebar de administración', () => {
@@ -40,7 +46,9 @@ describe('sidebar de administración', () => {
     await flushPromises()
 
     const select = wrapper.find<HTMLSelectElement>('#sidebar-year')
-    expect(wrapper.find('label[for="sidebar-year"]').text()).toBe('Curso')
+    expect(wrapper.find('span[for="sidebar-year"]').text()).toBe('Curso')
+    expect(wrapper.find('span[for="sidebar-year"]').classes()).toContain('fs-3')
+    expect(select.classes()).toContain('w-50')
     expect(select.findAll('option').map((option) => option.text())).toEqual(['2024', '2025', '2026'])
     expect(select.element.value).toBe('2025')
     expect(sessionStorage.getItem('selectedYear')).toBe('2025')
@@ -103,6 +111,24 @@ describe('sidebar de administración', () => {
       expect(link.find('svg').exists()).toBe(true)
     }
     expect(wrapper.find('svg[data-icon="chart-pie"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('agrupa los enlaces con el estilo de navegación actualizado y distingue la ruta actual', () => {
+    const wrapper = mountSidebar('adminStudents')
+    const groups = wrapper.findAll('.offcanvas-body > .border-bottom').slice(1)
+
+    expect(groups).toHaveLength(4)
+    for (const group of groups) {
+      expect(group.find('ul').classes()).toEqual(expect.arrayContaining(['nav-pills', 'flex-column', 'py-3']))
+      expect(group.find('.nav-item').classes()).toContain('px-4')
+    }
+
+    const studentsLink = wrapper.findAll('.nav-link').find((link) => link.text().includes('Alumnos'))
+    expect(studentsLink).toBeDefined()
+    expect(studentsLink?.classes()).not.toContain('link-body-emphasis')
+    expect(wrapper.findAll('.nav-link').find((link) => link.text().includes('Panel'))?.classes())
+      .toContain('link-body-emphasis')
     wrapper.unmount()
   })
 })

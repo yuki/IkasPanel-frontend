@@ -15,8 +15,8 @@ const route = useRoute()
 
       <AdminSidebar v-if="route.path.startsWith('/admin') && auth.user && (auth.isGod() || auth.isAdmin())" />
 
-      <main id="main" class="container col-md-9 ms-sm-auto col-lg-10">
-        <RouterView class="p-5"/>
+      <main id="main" class="container col-md-auto col-lg-10">
+        <RouterView class="p-md-5 p-2"/>
       </main>
 
     </div>
