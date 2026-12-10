@@ -447,6 +447,42 @@ export type Course = CourseInput & {
   id: string;
 };
 
+export interface CalendarInput {
+  year_id: number;
+  /** @format date */
+  inicio_curso_lectivo: string;
+  /** @format date */
+  fin_curso_lectivo: string;
+  lectivos_sin_clase: any[];
+  festivos: any[];
+  carnaval?: any[] | null;
+  fiestas_locales?: any[] | null;
+  vacaciones: any[];
+  puentes?: any[] | null;
+  levels?: any[] | null;
+  cycles?: any[] | null;
+}
+
+export interface CalendarUpdate {
+  year_id?: number;
+  /** @format date */
+  inicio_curso_lectivo?: string;
+  /** @format date */
+  fin_curso_lectivo?: string;
+  lectivos_sin_clase?: any[];
+  festivos?: any[];
+  carnaval?: any[] | null;
+  fiestas_locales?: any[] | null;
+  vacaciones?: any[];
+  puentes?: any[] | null;
+  levels?: any[] | null;
+  cycles?: any[] | null;
+}
+
+export type Calendar = CalendarInput & {
+  id: number;
+};
+
 export interface TeachingModeInput {
   codigo: number;
   nombre: string;
@@ -898,6 +934,139 @@ export class Api<
       this.request<void, void>({
         path: `/api/auth/logout`,
         method: "POST",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Calendars
+     * @name ListCalendars
+     * @request GET:/api/calendars
+     * @secure
+     */
+    listCalendars: (
+      query?: {
+        /**
+         * @min 1
+         * @max 100
+         * @default 15
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: Calendar[];
+        },
+        void
+      >({
+        path: `/api/calendars`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Calendars
+     * @name CreateCalendar
+     * @request POST:/api/calendars
+     * @secure
+     */
+    createCalendar: (data: CalendarInput, params: RequestParams = {}) =>
+      this.request<Calendar, void>({
+        path: `/api/calendars`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Calendars
+     * @name ShowCalendar
+     * @request GET:/api/calendars/{calendar}
+     * @secure
+     */
+    showCalendar: (calendar: number, params: RequestParams = {}) =>
+      this.request<Calendar, void>({
+        path: `/api/calendars/${calendar}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Calendars
+     * @name ReplaceCalendar
+     * @request PUT:/api/calendars/{calendar}
+     * @secure
+     */
+    replaceCalendar: (
+      calendar: number,
+      data: CalendarInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Calendar, void>({
+        path: `/api/calendars/${calendar}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Calendars
+     * @name UpdateCalendar
+     * @request PATCH:/api/calendars/{calendar}
+     * @secure
+     */
+    updateCalendar: (
+      calendar: number,
+      data: CalendarUpdate,
+      params: RequestParams = {},
+    ) =>
+      this.request<Calendar, void>({
+        path: `/api/calendars/${calendar}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Calendars
+     * @name DeleteCalendar
+     * @request DELETE:/api/calendars/{calendar}
+     * @secure
+     */
+    deleteCalendar: (calendar: number, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/calendars/${calendar}`,
+        method: "DELETE",
         secure: true,
         ...params,
       }),

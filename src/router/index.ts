@@ -17,6 +17,12 @@ const router = createRouter({
       meta: { requiresAuth: true, requiresAdmin: true },
       children: [
         {
+          path: 'calendar',
+          name: 'adminCalendar',
+          component: () => import('@/views/admin/calendarView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
           path: 'cycles',
           name: 'adminCycles',
           component: () => import('@/views/admin/cyclesView.vue'),

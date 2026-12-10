@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import {
-    faChartPie, faUserGraduate, faGraduationCap, faUsers, faGear,
+    faChartPie, faUserGraduate, faGraduationCap, faUsers, faGear, faCalendarDays,
     faPersonChalkboard, faStar, faPeopleRoof, faBrain, faChalkboardUser
 }
     from '@fortawesome/free-solid-svg-icons'
@@ -114,6 +114,12 @@ const navLinks: NavLinkGroup[] = [
         id: 'settings',
         links: [
             {
+                id: 'calendar',
+                label: 'calendar',
+                route: 'adminCalendar',
+                icon: faCalendarDays
+            },
+            {
                 id: 'settings',
                 label: 'settings',
                 route: 'adminSettings',
@@ -126,7 +132,7 @@ const navLinks: NavLinkGroup[] = [
 </script>
 
 <template>
-    <div class="sidebar border-end col-lg-2 p-0 bg-body-tertiary">
+    <div class="sidebar border-end col-2 p-0 bg-body-tertiary">
         <div class="offcanvas-lg offcanvas-start bg-body-tertiary" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
             <div class="offcanvas-header">
                 <h5 class="offcanvas-title" id="sidebarMenuLabel">Admin - IkasPanel</h5> <button type="button"
@@ -153,9 +159,9 @@ const navLinks: NavLinkGroup[] = [
                     <ul class="nav nav-pills flex-column py-3">
                         <li v-for="link in group.links" :key="link.id" class="nav-item px-4">
                             <RouterLink
-                                :class="'nav-link gap-2 d-flex align-items-center ' + ($route.name !==  link.route ? 'link-body-emphasis' : '')" 
+                                :class="'nav-link gap-2 d-flex align-items-center ' + ($route.name !==  link.route ? 'link-body-emphasis' : '')"
                                 :exactActiveClass="'active'"
-                                :to="{ name: link.route }" 
+                                :to="{ name: link.route }"
                                 :title="isCollapsed ? t(link.label) : ''">
                                     <FontAwesomeIcon :icon="link.icon" />
                                     <span class="nav-label">{{ t(link.label) }}</span>
@@ -169,9 +175,11 @@ const navLinks: NavLinkGroup[] = [
 </template>
 
 <style scoped>
+/*
 .sidebar {
     max-width: 15%;
 }
+*/
 @media (min-width: 992px) {
     .sidebar {
         position: sticky;

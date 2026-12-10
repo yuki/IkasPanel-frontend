@@ -9,7 +9,7 @@ const { t } = useLanguage()
 </script>
 
 <template>
-  <nav v-if="pagination.last_page > 1" :aria-label="t('pagination')">
+  <nav v-if="pagination.last_page > 1" :aria-label="t('pagination')" class="d-flex justify-content-center">
     <ul class="pagination flex-wrap">
       <li v-for="(link, index) in pagination.links" :key="index" class="page-item"
           :class="{ active: link.active, disabled: link.url === null || !link.page }">

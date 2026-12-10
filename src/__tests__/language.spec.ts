@@ -34,7 +34,7 @@ describe('idioma de la aplicación', () => {
         { path: '/', name: 'main', component: MainView },
         { path: '/admin', name: 'admin', component: MainView },
         ...['adminEnrollments', 'adminStudents', 'adminGroups', 'adminTeachers', 'adminTutors',
-          'adminModules', 'adminCycles', 'adminFamilies', 'adminSettings'].map((name) => ({
+          'adminModules', 'adminCycles', 'adminFamilies', 'adminCalendar', 'adminSettings'].map((name) => ({
           path: `/${name}`, name, component: MainView,
         })),
         { path: '/login', name: 'login', component: LoginView },
@@ -59,6 +59,7 @@ describe('idioma de la aplicación', () => {
     expect(document.documentElement.lang).toBe('eu')
     expect(main.get('h1').text()).toBe('Panela')
     expect(main.text()).toContain('Matrikulazioak')
+    expect(main.text()).toContain('Egutegia')
     expect(main.text()).toContain('Saioa amaitu')
     expect(main.get('#theme + .dropdown-menu').text()).toContain('Iluna')
     expect(main.get('input[type="search"]').attributes('placeholder')).toBe('Bilatu')
@@ -68,6 +69,7 @@ describe('idioma de la aplicación', () => {
     await es!.trigger('click')
     expect(main.get('h1').text()).toBe('Panel')
     expect(main.text()).toContain('Matriculaciones')
+    expect(main.text()).toContain('Calendario')
     expect(login.text()).toContain('Contraseña')
     expect(document.documentElement.lang).toBe('es')
     const logout = vi.spyOn(auth, 'logout').mockResolvedValue()
