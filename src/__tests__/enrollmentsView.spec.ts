@@ -18,7 +18,7 @@ function enrollment(id: string, overrides: Partial<Enrollment> = {}): Enrollment
   }
 }
 
-function page(enrollments: Enrollment[], currentPage = 1, lastPage = 1, perPage = 15): AxiosResponse<Pagination & { data: Enrollment[] }> {
+function page(enrollments: Enrollment[], currentPage = 1, lastPage = 1, perPage = 50): AxiosResponse<Pagination & { data: Enrollment[] }> {
   const path = '/api/enrollments'
   const data = {
     data: enrollments,
@@ -78,7 +78,7 @@ describe('listado de matrículas', () => {
     const { wrapper } = await mountView()
     await flushPromises()
 
-    expect(list).toHaveBeenCalledExactlyOnceWith({ page: 1, per_page: 15, year: 2026 })
+    expect(list).toHaveBeenCalledExactlyOnceWith({ page: 1, per_page: 50, year: 2026 })
     expect(wrapper.get('tbody').text()).toContain('Ane García')
     expect(wrapper.get('tbody').text()).toContain('2025')
     wrapper.unmount()
@@ -117,13 +117,13 @@ describe('listado de matrículas', () => {
       .mockResolvedValueOnce(page([enrollment('enrollment-2', { year_id: 2026 })]))
     const { router, wrapper } = await mountView('/admin/enrollments?page=2')
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(1, { page: 2, per_page: 15, year: 2025 })
+    expect(list).toHaveBeenNthCalledWith(1, { page: 2, per_page: 50, year: 2025 })
 
     useYearStore().selectYear(2026)
     await flushPromises()
 
     expect(router.currentRoute.value.query.page).toBeUndefined()
-    expect(list).toHaveBeenNthCalledWith(2, { page: 1, per_page: 15, year: 2026 })
+    expect(list).toHaveBeenNthCalledWith(2, { page: 1, per_page: 50, year: 2026 })
     expect(wrapper.get('tbody').text()).toContain('2026')
     wrapper.unmount()
   })
@@ -139,7 +139,7 @@ describe('listado de matrículas', () => {
     useYearStore().selectYear(2027)
     await flushPromises()
 
-    expect(list).toHaveBeenNthCalledWith(2, { page: 1, per_page: 15, year: 2027 })
+    expect(list).toHaveBeenNthCalledWith(2, { page: 1, per_page: 50, year: 2027 })
     expect(wrapper.get('tbody').text()).toContain('2027')
     wrapper.unmount()
   })
@@ -149,18 +149,18 @@ describe('listado de matrículas', () => {
     const list = vi.spyOn(generatedApi.api, 'listEnrollments')
       .mockResolvedValueOnce(page([enrollment('enrollment-1')], 1, 2))
       .mockResolvedValueOnce(page([enrollment('enrollment-2')], 2, 2))
-      .mockResolvedValueOnce(page([enrollment('enrollment-3')], 1, 1, 30))
+      .mockResolvedValueOnce(page([enrollment('enrollment-3')], 1, 1, 100))
     const { router, wrapper } = await mountView()
     await flushPromises()
 
     await wrapper.findAll('a.page-link').find((link) => link.text() === 'Siguiente')!.trigger('click')
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(2, { page: 2, per_page: 15, year: 2025 })
+    expect(list).toHaveBeenNthCalledWith(2, { page: 2, per_page: 50, year: 2025 })
     expect(router.currentRoute.value.query.page).toBe('2')
 
-    await wrapper.get('select').setValue('30')
+    await wrapper.get('select').setValue('100')
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(3, { page: 1, per_page: 30, year: 2025 })
+    expect(list).toHaveBeenNthCalledWith(3, { page: 1, per_page: 100, year: 2025 })
     expect(router.currentRoute.value.query.page).toBeUndefined()
     wrapper.unmount()
   })
@@ -177,7 +177,7 @@ describe('listado de matrículas', () => {
     await yearHeader.get('button').trigger('click')
     await flushPromises()
 
-    expect(list).toHaveBeenNthCalledWith(2, { page: 1, per_page: 15, year: 2025, sort_by: 'year', sort_direction: 'asc' })
+    expect(list).toHaveBeenNthCalledWith(2, { page: 1, per_page: 50, year: 2025, sort_by: 'year', sort_direction: 'asc' })
     expect(router.currentRoute.value.query).toMatchObject({ sort_by: 'year', sort_direction: 'asc' })
     wrapper.unmount()
   })
@@ -200,7 +200,7 @@ describe('listado de matrículas', () => {
     expect(wrapper.text()).toContain('No hay matrículas para el año seleccionado.')
 
     vi.spyOn(generatedApi.api, 'listEnrollments').mockRejectedValueOnce(new Error('offline'))
-    await wrapper.get('select').setValue('30')
+    await wrapper.get('select').setValue('100')
     await flushPromises()
     expect(wrapper.get('[role="alert"]').text()).toContain('No se pudieron cargar las matrículas.')
     wrapper.unmount()

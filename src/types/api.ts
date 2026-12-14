@@ -330,7 +330,7 @@ export interface GuardianUpdateInput {
 export interface PaginationSummary {
   /** @example 1 */
   current_page: number;
-  /** @example 15 */
+  /** @example 50 */
   per_page: number;
   /** @example 0 */
   total: number;
@@ -949,9 +949,10 @@ export class Api<
     listCalendars: (
       query?: {
         /**
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /** @min 1 */
@@ -1082,9 +1083,10 @@ export class Api<
     listCourses: (
       query?: {
         /**
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /** @min 1 */
@@ -1215,10 +1217,10 @@ export class Api<
     listCycles: (
       query?: {
         /**
-         * Resultados por página (entre 1 y 100; por defecto 15)
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /**
@@ -1361,9 +1363,10 @@ export class Api<
       cycle: string,
       query?: {
         /**
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
       },
@@ -1394,9 +1397,10 @@ export class Api<
     listEnrollments: (
       query?: {
         /**
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /** @min 1 */
@@ -1543,10 +1547,10 @@ export class Api<
     listFamilies: (
       query?: {
         /**
-         * Resultados por página (entre 1 y 100; por defecto 15)
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /**
@@ -1689,9 +1693,10 @@ export class Api<
       family: string,
       query?: {
         /**
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
       },
@@ -1722,10 +1727,10 @@ export class Api<
     listGuardians: (
       query?: {
         /**
-         * Resultados por página (entre 1 y 100; por defecto 15)
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /**
@@ -1867,10 +1872,10 @@ export class Api<
     listLevels: (
       query?: {
         /**
-         * Resultados por página (entre 1 y 100; por defecto 15)
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /**
@@ -2013,9 +2018,10 @@ export class Api<
       level: string,
       query?: {
         /**
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
       },
@@ -2046,10 +2052,10 @@ export class Api<
     listModules: (
       query?: {
         /**
-         * Resultados por página (entre 1 y 100; por defecto 15)
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /**
@@ -2058,11 +2064,12 @@ export class Api<
          * @default 1
          */
         page?: number;
-        /**
-         * Columna de ordenación; si se omite se ordena por código
-         * @default "nombre"
-         */
-        sort_by?: "nombre" | "nombre_eus";
+        /** Columna de ordenación; si se omite se ordena por código */
+        sort_by?:
+          | "nombre"
+          | "nombre_eus"
+          | "cycle.nombre"
+          | "cycle.level.nombre";
         /** Dirección; requiere sort_by y, si se omite, se usa asc */
         sort_direction?: "asc" | "desc";
       },
@@ -2191,10 +2198,10 @@ export class Api<
     listStudents: (
       query?: {
         /**
-         * Resultados por página (entre 1 y 100; por defecto 15)
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /**
@@ -2362,10 +2369,10 @@ export class Api<
       student: string,
       query?: {
         /**
-         * Resultados por página (entre 1 y 100; por defecto 15)
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /** @min 1 */
@@ -2400,9 +2407,10 @@ export class Api<
     listTeachingModes: (
       query?: {
         /**
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /** @min 1 */
@@ -2530,7 +2538,18 @@ export class Api<
      * @request GET:/api/users
      * @secure
      */
-    listUsers: (params: RequestParams = {}) =>
+    listUsers: (
+      query?: {
+        /**
+         * Resultados por página
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        per_page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
       this.request<
         Pagination & {
           data: AccessUser[];
@@ -2539,6 +2558,7 @@ export class Api<
       >({
         path: `/api/users`,
         method: "GET",
+        query: query,
         secure: true,
         format: "json",
         ...params,
@@ -2635,9 +2655,10 @@ export class Api<
     listYears: (
       query?: {
         /**
+         * Resultados por página
          * @min 1
-         * @max 100
-         * @default 15
+         * @max 200
+         * @default 50
          */
         per_page?: number;
         /**

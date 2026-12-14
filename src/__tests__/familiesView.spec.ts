@@ -11,7 +11,7 @@ function page(families: Family[], currentPage = 1, lastPage = 2): AxiosResponse<
   const path = '/api/families'
   return {
     data: {
-      data: families, current_page: currentPage, last_page: lastPage, per_page: 15, total: families.length,
+      data: families, current_page: currentPage, last_page: lastPage, per_page: 50, total: families.length,
       from: families.length ? 1 : null, to: families.length || null, path,
       first_page_url: `${path}?page=1`, last_page_url: `${path}?page=${lastPage}`,
       next_page_url: currentPage < lastPage ? `${path}?page=2` : null,
@@ -50,7 +50,7 @@ describe('listado de familias profesionales', () => {
       .mockResolvedValueOnce(page([health], 2))
     const { router, wrapper } = await mountView()
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(1, { page: 1, per_page: 15 })
+    expect(list).toHaveBeenNthCalledWith(1, { page: 1, per_page: 50 })
     expect(wrapper.get('h1').text()).toBe('Familias profesionales')
     expect(wrapper.get('tbody tr').findAll('td').map((cell) => cell.text())).toEqual([
       'Informática y Comunicaciones', 'IFC',
@@ -61,7 +61,7 @@ describe('listado de familias profesionales', () => {
     await wrapper.findAll('a.page-link').find((link) => link.text() === 'Hurrengoa')!.trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query.page).toBe('2')
-    expect(list).toHaveBeenNthCalledWith(2, { page: 2, per_page: 15 })
+    expect(list).toHaveBeenNthCalledWith(2, { page: 2, per_page: 50 })
     expect(wrapper.get('tbody').text()).toContain('Sanidad')
     wrapper.unmount()
   })
@@ -73,14 +73,14 @@ describe('listado de familias profesionales', () => {
     await wrapper.get('[aria-label="Ordenar ascendente: Nombre corto"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ sort_by: 'nombre_corto', sort_direction: 'asc' })
-    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 15, sort_by: 'nombre_corto', sort_direction: 'asc' })
+    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 50, sort_by: 'nombre_corto', sort_direction: 'asc' })
     await wrapper.get('[aria-label="Ordenar descendente: Nombre corto"]').trigger('click')
     await flushPromises()
-    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 15, sort_by: 'nombre_corto', sort_direction: 'desc' })
-    await wrapper.get('select').setValue('30')
+    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 50, sort_by: 'nombre_corto', sort_direction: 'desc' })
+    await wrapper.get('select').setValue('100')
     await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({ per_page: '30', sort_by: 'nombre_corto', sort_direction: 'desc' })
-    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 30, sort_by: 'nombre_corto', sort_direction: 'desc' })
+    expect(router.currentRoute.value.query).toEqual({ per_page: '100', sort_by: 'nombre_corto', sort_direction: 'desc' })
+    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 100, sort_by: 'nombre_corto', sort_direction: 'desc' })
     wrapper.unmount()
   })
 

@@ -2,7 +2,7 @@
 import { watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EnrollmentsTable from '@/components/tables/enrollmentsTable.vue'
-import PageSizeSelect from '@/components/tables/pageSizeSelect.vue'
+import TitlePagination from '@/components/tables/titlePagination.vue'
 import TablePagination from '@/components/tables/tablePagination.vue'
 import { usePaginatedTable } from '@/composables/usePaginatedTable'
 import { generatedApi } from '@/services/api'
@@ -46,9 +46,7 @@ watch(() => yearStore.selectedYear, () => {
 
 <template>
   <section>
-    <h1>{{ t('enrollments') }}</h1>
-
-    <PageSizeSelect v-if="pageSize !== null" class="mb-3" :model-value="pageSize" @update:model-value="changePageSize" />
+    <TitlePagination :title="t('enrollments')" :page-size="pageSize" @update:page-size="changePageSize" />
 
     <p v-if="loading" role="status">{{ t('enrollmentsListLoading') }}</p>
 

@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import {
-    faChartPie, faUserGraduate, faGraduationCap, faUsers, faGear, faCalendarDays,
+    faChartPie, faUserGraduate, faGraduationCap, faUsers, faGear, faCalendarDays, faLandmark, 
     faPersonChalkboard, faStar, faPeopleRoof, faBrain, faChalkboardUser
 }
     from '@fortawesome/free-solid-svg-icons'
@@ -74,17 +74,23 @@ const navLinks: NavLinkGroup[] = [
         id: 'teachers',
         links: [
             {
+                id: 'tutors',
+                label: 'tutors',
+                route: 'adminTutors',
+                icon: faStar
+            },
+            {
                 id: 'teachers',
                 label: 'teachers',
                 route: 'adminTeachers',
                 icon: faPersonChalkboard
             },
             {
-                id: 'tutors',
-                label: 'tutors',
-                route: 'adminTutors',
-                icon: faStar
-            }
+                id: 'departments',
+                label: 'departments',
+                route: 'adminDepartments',
+                icon: faLandmark
+            },
         ]
     },
     {

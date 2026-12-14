@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PageSizeSelect from '@/components/tables/pageSizeSelect.vue'
+import TitlePagination from '@/components/tables/titlePagination.vue'
 import SortableHeader from '@/components/tables/sortableHeader.vue'
 import TablePagination from '@/components/tables/tablePagination.vue'
 import { usePaginatedTable } from '@/composables/usePaginatedTable'
@@ -26,9 +26,7 @@ const {
 
 <template>
   <section>
-    <h1>{{ t('cycles') }}</h1>
-
-    <PageSizeSelect v-if="pageSize !== null" class="mb-3" :model-value="pageSize" @update:model-value="changePageSize" />
+    <TitlePagination :title="t('cycles')" :page-size="pageSize" @update:page-size="changePageSize" />
 
     <p v-if="loading" role="status">{{ t('cyclesLoading') }}</p>
     <div v-else-if="error" class="alert alert-danger" role="alert">

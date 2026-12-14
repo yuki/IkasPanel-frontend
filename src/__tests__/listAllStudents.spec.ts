@@ -17,7 +17,7 @@ function student(id: number, nombre: string): Student {
   }
 }
 
-function page(currentPage: number, students: Student[], lastPage = 2, perPage = 15): AxiosResponse<Pagination & { data: Student[] }> {
+function page(currentPage: number, students: Student[], lastPage = 2, perPage = 50): AxiosResponse<Pagination & { data: Student[] }> {
   const path = '/api/students'
   const data = {
     data: students,
@@ -76,7 +76,7 @@ describe('listado de alumnos', () => {
     const { router, wrapper } = await mountStudents()
     await flushPromises()
 
-    expect(list).toHaveBeenNthCalledWith(1, { page: 1, per_page: 15 })
+    expect(list).toHaveBeenNthCalledWith(1, { page: 1, per_page: 50 })
     expect(wrapper.get('table').classes()).toContain('table-striped')
     expect(wrapper.get('tbody').text()).toContain('Ane')
     expect(wrapper.get('[aria-current="page"]').text()).toBe('1')
@@ -90,7 +90,7 @@ describe('listado de alumnos', () => {
     await wrapper.vm.$nextTick()
     await wrapper.findAll('a.page-link').find((link) => link.text() === 'Siguiente')!.trigger('click')
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(2, { page: 2, per_page: 15 })
+    expect(list).toHaveBeenNthCalledWith(2, { page: 2, per_page: 50 })
     expect(router.currentRoute.value.query.page).toBe('2')
     expect(wrapper.get('tbody').text()).toContain('Iker')
     expect(wrapper.get('[aria-current="page"]').text()).toBe('2')
@@ -99,7 +99,7 @@ describe('listado de alumnos', () => {
     router.back()
     await flushPromises()
     expect(wrapper.get('tbody').text()).toContain('Ane')
-    expect(list).toHaveBeenNthCalledWith(3, { page: 1, per_page: 15 })
+    expect(list).toHaveBeenNthCalledWith(3, { page: 1, per_page: 50 })
     wrapper.unmount()
   })
 
@@ -108,16 +108,16 @@ describe('listado de alumnos', () => {
       history: createMemoryHistory(),
       routes: [{ path: '/groups/:id', name: 'group', component: TablePagination }],
     })
-    await router.push('/groups/42?per_page=30&sort_by=nombre')
+    await router.push('/groups/42?per_page=100&sort_by=nombre')
     await router.isReady()
     const wrapper = mount(TablePagination, {
-      props: { pagination: page(1, [], 2, 30).data },
+      props: { pagination: page(1, [], 2, 100).data },
       global: { plugins: [router] },
     })
     await wrapper.findAll('a.page-link').find((link) => link.text() === 'Siguiente')!.trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/groups/42')
-    expect(router.currentRoute.value.query).toEqual({ per_page: '30', sort_by: 'nombre', page: '2' })
+    expect(router.currentRoute.value.query).toEqual({ per_page: '100', sort_by: 'nombre', page: '2' })
     wrapper.unmount()
   })
 
@@ -144,7 +144,7 @@ describe('listado de alumnos', () => {
     await wrapper.get('[role="alert"] button').trigger('click')
     await flushPromises()
     expect(list).toHaveBeenCalledTimes(2)
-    expect(list).toHaveBeenLastCalledWith({ page: 2, per_page: 15 })
+    expect(list).toHaveBeenLastCalledWith({ page: 2, per_page: 50 })
     expect(wrapper.get('tbody').text()).toContain('Iker')
     wrapper.unmount()
   })
@@ -173,7 +173,7 @@ describe('listado de alumnos', () => {
     wrapper.unmount()
   })
 
-  it.each([30, 50, 100])('cambia a %i resultados, vuelve a la primera página y conserva el tamaño al navegar', async (size) => {
+  it.each([100, 200])('cambia a %i resultados, vuelve a la primera página y conserva el tamaño al navegar', async (size) => {
     const list = vi.spyOn(generatedApi.api, 'listStudents')
       .mockResolvedValueOnce(page(2, [student(1, 'Ane')]))
       .mockResolvedValueOnce(page(1, [student(2, 'Iker')], 2, size))
@@ -183,8 +183,8 @@ describe('listado de alumnos', () => {
     const { router, wrapper } = await mountStudents('/admin/students?page=2')
     await flushPromises()
     const select = wrapper.get('select')
-    expect((select.element as HTMLSelectElement).value).toBe('15')
-    expect(select.findAll('option').map((option) => option.text())).toEqual(['15', '30', '50', '100'])
+    expect((select.element as HTMLSelectElement).value).toBe('50')
+    expect(select.findAll('option').map((option) => option.text())).toEqual(['50', '100', '200'])
     await select.setValue(String(size))
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({ per_page: String(size) })
@@ -198,8 +198,8 @@ describe('listado de alumnos', () => {
     await flushPromises()
     router.back()
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(5, { page: 2, per_page: 15 })
-    expect((wrapper.get('select').element as HTMLSelectElement).value).toBe('15')
+    expect(list).toHaveBeenNthCalledWith(5, { page: 2, per_page: 50 })
+    expect((wrapper.get('select').element as HTMLSelectElement).value).toBe('50')
     wrapper.unmount()
   })
 
@@ -221,9 +221,9 @@ describe('listado de alumnos', () => {
     let finishFirst!: (value: AxiosResponse<Pagination & { data: Student[] }>) => void
     vi.spyOn(generatedApi.api, 'listStudents')
       .mockImplementationOnce(() => new Promise((resolve) => { finishFirst = resolve }))
-      .mockResolvedValueOnce(page(1, [student(2, 'Iker')], 1, 50))
+      .mockResolvedValueOnce(page(1, [student(2, 'Iker')], 1, 100))
     const { wrapper } = await mountStudents()
-    await wrapper.get('select').setValue('50')
+    await wrapper.get('select').setValue('100')
     await flushPromises()
     finishFirst(page(1, [student(1, 'Ane')], 1))
     await flushPromises()
@@ -238,13 +238,15 @@ describe('listado de alumnos', () => {
     await flushPromises()
     expect(list).not.toHaveBeenCalled()
     expect(wrapper.get('[role="alert"]').text()).toContain('El número de resultados por página no es válido.')
+    expect(wrapper.get('h1').text()).toBe('Alumnos')
+    expect(wrapper.find('select').exists()).toBe(false)
     wrapper.unmount()
   })
 
   it('permite reutilizar el selector con controles independientes y etiquetas accesibles', async () => {
     const wrapper = mount(defineComponent({
       components: { PageSizeSelect },
-      setup: () => ({ first: ref(15), second: ref(30) }),
+      setup: () => ({ first: ref(50), second: ref(100) }),
       template: '<PageSizeSelect v-model="first" /><PageSizeSelect v-model="second" />',
     }))
     const selects = wrapper.findAll('select')
@@ -252,8 +254,8 @@ describe('listado de alumnos', () => {
     expect(labels[0]!.attributes('for')).toBe(selects[0]!.attributes('id'))
     expect(labels[1]!.attributes('for')).toBe(selects[1]!.attributes('id'))
     expect(selects[0]!.attributes('id')).not.toBe(selects[1]!.attributes('id'))
-    await selects[0]!.setValue('50')
-    expect((selects[1]!.element as HTMLSelectElement).value).toBe('30')
+    await selects[0]!.setValue('200')
+    expect((selects[1]!.element as HTMLSelectElement).value).toBe('100')
     useLanguage().setLanguage('eu')
     await wrapper.vm.$nextTick()
     expect(labels[0]!.text()).toBe('Emaitzak orrialdeko')
@@ -267,17 +269,17 @@ describe('listado de alumnos', () => {
     ['Correo electrónico', 'email'],
   ])('ordena por %s mediante la API', async (label, field) => {
     const list = vi.spyOn(generatedApi.api, 'listStudents')
-      .mockResolvedValueOnce(page(2, [student(1, 'Ane')], 2, 30))
-      .mockResolvedValueOnce(page(1, [student(2, 'Iker')], 2, 30))
-    const { router, wrapper } = await mountStudents('/admin/students?page=2&per_page=30')
+      .mockResolvedValueOnce(page(2, [student(1, 'Ane')], 2, 100))
+      .mockResolvedValueOnce(page(1, [student(2, 'Iker')], 2, 100))
+    const { router, wrapper } = await mountStudents('/admin/students?page=2&per_page=100')
     await flushPromises()
     const header = wrapper.findAll('th').find((item) => item.text().includes(label))!
     await header.get('button').trigger('click')
     await flushPromises()
     expect(list).toHaveBeenLastCalledWith({
-      page: 1, per_page: 30, sort_by: field, sort_direction: 'asc',
+      page: 1, per_page: 100, sort_by: field, sort_direction: 'asc',
     })
-    expect(router.currentRoute.value.query).toEqual({ per_page: '30', sort_by: field, sort_direction: 'asc' })
+    expect(router.currentRoute.value.query).toEqual({ per_page: '100', sort_by: field, sort_direction: 'asc' })
     const sortedHeader = wrapper.findAll('th').find((item) => item.text().includes(label))!
     expect(sortedHeader.attributes('aria-sort')).toBe('ascending')
     expect(sortedHeader.get('button').attributes('aria-label')).toContain('Ordenar descendente')
@@ -297,18 +299,18 @@ describe('listado de alumnos', () => {
     expect(wrapper.get('th[aria-sort="ascending"]').text()).toContain('Nombre')
     await wrapper.get('th[aria-sort="ascending"] button').trigger('click')
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(2, { page: 1, per_page: 15, sort_by: 'nombre', sort_direction: 'desc' })
+    expect(list).toHaveBeenNthCalledWith(2, { page: 1, per_page: 50, sort_by: 'nombre', sort_direction: 'desc' })
     expect(wrapper.get('th[aria-sort="descending"]').text()).toContain('Nombre')
     await wrapper.findAll('a.page-link').find((link) => link.text() === 'Siguiente')!.trigger('click')
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(3, { page: 2, per_page: 15, sort_by: 'nombre', sort_direction: 'desc' })
+    expect(list).toHaveBeenNthCalledWith(3, { page: 2, per_page: 50, sort_by: 'nombre', sort_direction: 'desc' })
     router.back()
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(4, { page: 1, per_page: 15, sort_by: 'nombre', sort_direction: 'desc' })
+    expect(list).toHaveBeenNthCalledWith(4, { page: 1, per_page: 50, sort_by: 'nombre', sort_direction: 'desc' })
     expect(wrapper.get('th[aria-sort="descending"]').text()).toContain('Nombre')
     await wrapper.findAll('th').find((item) => item.text().includes('Código'))!.get('button').trigger('click')
     await flushPromises()
-    expect(list).toHaveBeenNthCalledWith(5, { page: 1, per_page: 15, sort_by: 'cod_alumno', sort_direction: 'asc' })
+    expect(list).toHaveBeenNthCalledWith(5, { page: 1, per_page: 50, sort_by: 'cod_alumno', sort_direction: 'asc' })
     expect(wrapper.get('th[aria-sort="ascending"]').text()).toContain('Código')
     expect(wrapper.findAll('th[aria-sort]')).toHaveLength(1)
     wrapper.unmount()
@@ -318,7 +320,7 @@ describe('listado de alumnos', () => {
     const list = vi.spyOn(generatedApi.api, 'listStudents').mockResolvedValue(page(1, [student(1, 'Ane')]))
     const { wrapper } = await mountStudents('/admin/students?sort_by=apellido1')
     await flushPromises()
-    expect(list).toHaveBeenCalledExactlyOnceWith({ page: 1, per_page: 15, sort_by: 'apellido1', sort_direction: 'asc' })
+    expect(list).toHaveBeenCalledExactlyOnceWith({ page: 1, per_page: 50, sort_by: 'apellido1', sort_direction: 'asc' })
     expect(wrapper.get('th[aria-sort="ascending"]').text()).toContain('Primer apellido')
     wrapper.unmount()
   })
@@ -327,15 +329,15 @@ describe('listado de alumnos', () => {
     const list = vi.spyOn(generatedApi.api, 'listStudents')
       .mockResolvedValueOnce(page(2, [student(1, 'Ane')]))
       .mockRejectedValueOnce(new Error('offline'))
-      .mockResolvedValueOnce(page(1, [student(2, 'Iker')], 2, 50))
+      .mockResolvedValueOnce(page(1, [student(2, 'Iker')], 2, 100))
     const { wrapper } = await mountStudents('/admin/students?page=2&sort_by=email&sort_direction=desc')
     await flushPromises()
-    await wrapper.get('select').setValue('50')
+    await wrapper.get('select').setValue('100')
     await flushPromises()
     expect(wrapper.get('[role="alert"]').text()).toContain('No se pudieron cargar los alumnos.')
     await wrapper.get('[role="alert"] button').trigger('click')
     await flushPromises()
-    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 50, sort_by: 'email', sort_direction: 'desc' })
+    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 100, sort_by: 'email', sort_direction: 'desc' })
     expect(wrapper.get('th[aria-sort="descending"]').text()).toContain('Correo electrónico')
     wrapper.unmount()
   })
@@ -363,7 +365,7 @@ describe('listado de alumnos', () => {
     await flushPromises()
     finishFirst(page(1, [student(1, 'Ane')]))
     await flushPromises()
-    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 15, sort_by: 'nombre', sort_direction: 'desc' })
+    expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 50, sort_by: 'nombre', sort_direction: 'desc' })
     expect(wrapper.get('tbody').text()).toContain('Iker')
     expect(wrapper.get('tbody').text()).not.toContain('Ane')
     wrapper.unmount()

@@ -77,6 +77,12 @@ const router = createRouter({
           meta: { requiresAuth: true, requiresAdmin: true },
         },
         {
+          path: 'departments',
+          name: 'adminDepartments',
+          component: () => import('@/views/admin/departmentsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
           path: 'groups',
           name: 'adminGroups',
           component: () => import('@/views/MainView.vue'),

@@ -7,10 +7,9 @@ export function useTableNavigation<SortField extends string>(name: string, sorta
 
   const pageSize = computed(() => {
     const value = route.query.per_page
-    if (value === undefined || value === '15') return 15
-    if (value === '30') return 30
-    if (value === '50') return 50
+    if (value === undefined || value === '50') return 50
     if (value === '100') return 100
+    if (value === '200') return 200
     return null
   })
   const sortBy = computed(() => {
