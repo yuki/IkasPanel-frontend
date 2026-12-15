@@ -85,7 +85,25 @@ const router = createRouter({
         {
           path: 'groups',
           name: 'adminGroups',
-          component: () => import('@/views/MainView.vue'),
+          component: () => import('@/views/admin/groups/groupsView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'groups/:id',
+          name: 'adminGroupsInfo',
+          component: () => import('@/views/admin/groups/groupsShowView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'groups/:id/edit',
+          name: 'adminGroupsEdit',
+          component: () => import('@/views/admin/groups/groupsCreateView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
+        {
+          path: 'groups/create',
+          name: 'adminGroupsCreate',
+          component: () => import('@/views/admin/groups/groupsCreateView.vue'),
           meta: { requiresAuth: true, requiresAdmin: true },
         },
         {

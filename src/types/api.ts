@@ -498,6 +498,49 @@ export type TeachingMode = TeachingModeInput & {
   id: string;
 };
 
+export interface GroupInput {
+  /** @maxLength 30 */
+  nombre: string;
+  /** @format uuid */
+  cycle_id: string;
+  /** @format uuid */
+  course_id: string;
+  modelo_linguistico: number;
+}
+
+export interface GroupUpdate {
+  /** @maxLength 30 */
+  nombre?: string;
+  /** @format uuid */
+  cycle_id?: string;
+  /** @format uuid */
+  course_id?: string;
+  modelo_linguistico?: number;
+}
+
+export type Group = GroupInput & {
+  /** @format uuid */
+  id: string;
+};
+
+export type GroupListItem = Group & {
+  cycle: {
+    /** @format uuid */
+    id: string;
+    nombre: string;
+  };
+  course: {
+    /** @format uuid */
+    id: string;
+    nombre: string;
+  };
+};
+
+export interface GroupModuleInput {
+  year_id: number;
+  modules: string[];
+}
+
 export interface EnrollmentModuleInput {
   /** @format uuid */
   id: string;
@@ -1712,6 +1755,207 @@ export class Api<
         method: "GET",
         query: query,
         secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Groups
+     * @name ListGroups
+     * @request GET:/api/groups
+     * @secure
+     */
+    listGroups: (
+      query?: {
+        /**
+         * Resultados por página
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+        /** Columna de ordenación; si se omite se ordena por nombre de grupo */
+        sort_by?: "nombre" | "cycle.nombre";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: GroupListItem[];
+        },
+        void
+      >({
+        path: `/api/groups`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Groups
+     * @name CreateGroup
+     * @request POST:/api/groups
+     * @secure
+     */
+    createGroup: (data: GroupInput, params: RequestParams = {}) =>
+      this.request<Group, void>({
+        path: `/api/groups`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Groups
+     * @name ShowGroup
+     * @request GET:/api/groups/{group}
+     * @secure
+     */
+    showGroup: (group: string, params: RequestParams = {}) =>
+      this.request<Group, void>({
+        path: `/api/groups/${group}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Groups
+     * @name ReplaceGroup
+     * @request PUT:/api/groups/{group}
+     * @secure
+     */
+    replaceGroup: (
+      group: string,
+      data: GroupInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Group, void>({
+        path: `/api/groups/${group}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Groups
+     * @name UpdateGroup
+     * @request PATCH:/api/groups/{group}
+     * @secure
+     */
+    updateGroup: (
+      group: string,
+      data: GroupUpdate,
+      params: RequestParams = {},
+    ) =>
+      this.request<Group, void>({
+        path: `/api/groups/${group}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Groups
+     * @name DeleteGroup
+     * @request DELETE:/api/groups/{group}
+     * @secure
+     */
+    deleteGroup: (group: string, params: RequestParams = {}) =>
+      this.request<void, void>({
+        path: `/api/groups/${group}`,
+        method: "DELETE",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Groups
+     * @name ListGroupModules
+     * @request GET:/api/groups/{group}/modules
+     * @secure
+     */
+    listGroupModules: (
+      group: string,
+      query: {
+        /** Año de las asignaciones */
+        year_id: number;
+        /**
+         * Resultados por página
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: Module[];
+        },
+        void
+      >({
+        path: `/api/groups/${group}/modules`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Asigna los módulos recibidos y elimina los que el grupo tenía en ese año y no llegan en la lista. Las asignaciones de otros años no se modifican.
+     *
+     * @tags Groups
+     * @name AttachGroupModule
+     * @summary Sincroniza los módulos del grupo en un año
+     * @request POST:/api/groups/{group}/modules
+     * @secure
+     */
+    attachGroupModule: (
+      group: string,
+      data: GroupModuleInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<GroupModuleInput, void>({
+        path: `/api/groups/${group}/modules`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),
