@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import BackToLink from '@/components/backToLink.vue'
 import { generatedApi } from '@/services/api'
 import { useLanguage } from '@/services/language'
 import { fetchAllPages } from '@/services/pagination'
@@ -87,7 +88,7 @@ onUnmounted(() => { requestId++; modulesRequestId++ })
 
 <template>
   <section>
-    <RouterLink :to="{ name: 'adminGroups' }" class="d-inline-block mb-3">&larr; {{ t('backToGroups') }}</RouterLink>
+    <BackToLink :link="{ name: 'adminGroups' }" :name="t('backToGroups')" />
     <p v-if="loading" role="status">{{ t('groupLoading') }}</p>
     <div v-else-if="error" class="alert alert-danger" role="alert">
       {{ t('groupLoadError') }}

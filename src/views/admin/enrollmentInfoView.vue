@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import BackToLink from '@/components/backToLink.vue'
 import { generatedApi } from '@/services/api'
 import { useLanguage } from '@/services/language'
 import type { Enrollment } from '@/types/api'
@@ -61,12 +62,9 @@ onUnmounted(() => { requestId++ })
 
 <template>
   <section>
-    <RouterLink v-if="enrollment?.student" :to="{ name: 'adminStudentInfo', params: { id: enrollment.student.id } }" class="d-inline-block mb-3">
-      &larr; {{ t('backToStudent') }}
-    </RouterLink>
-    <RouterLink v-else :to="{ name: 'adminEnrollments' }" class="d-inline-block mb-3">
-      &larr; {{ t('backToEnrollments') }}
-    </RouterLink>
+    <BackToLink v-if="enrollment?.student" :link="{ name: 'adminStudentInfo', params: { id: enrollment.student.id } }"
+                :name="t('backToStudent')" />
+    <BackToLink v-else :link="{ name: 'adminEnrollments' }" :name="t('backToEnrollments')" />
 
     <p v-if="loading" role="status">{{ t('enrollmentLoading') }}</p>
     <div v-else-if="error" class="alert alert-danger" role="alert">

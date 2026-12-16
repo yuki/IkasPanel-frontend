@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faUser } from '@fortawesome/free-solid-svg-icons'
+import BackToLink from '@/components/backToLink.vue'
 import { generatedApi } from '@/services/api'
 import { useLanguage, type MessageKey } from '@/services/language'
 import type { GuardianWithRelation, Pagination, Student, StudentAdditionalData, StudentEnrollment } from '@/types/api'
@@ -136,9 +137,7 @@ onUnmounted(() => { requestId++ })
 
 <template>
   <section>
-    <RouterLink :to="{ name: 'adminStudents', query: route.query }" class="d-inline-block mb-3">
-      &larr; {{ t('backToStudents') }}
-    </RouterLink>
+    <BackToLink :link="{ name: 'adminStudents', query: route.query }" :name="t('backToStudents')" />
     <p v-if="loading" role="status">{{ t('studentLoading') }}</p>
     <div v-else-if="error" class="alert alert-danger" role="alert">
       {{ t('studentLoadError') }}

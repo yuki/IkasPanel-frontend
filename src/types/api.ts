@@ -498,6 +498,54 @@ export type TeachingMode = TeachingModeInput & {
   id: string;
 };
 
+export interface NotebookInput {
+  /** @format uuid */
+  group_id: string;
+  year_id: number;
+  /** @format uuid */
+  module_id: string;
+  user_id: number;
+  e1?: object | null;
+  e2?: object | null;
+  e3?: object | null;
+  f1?: object | null;
+  f2?: object | null;
+  config?: object | null;
+}
+
+export interface NotebookUpdate {
+  /** @format uuid */
+  group_id?: string;
+  year_id?: number;
+  /** @format uuid */
+  module_id?: string;
+  user_id?: number;
+  e1?: object | null;
+  e2?: object | null;
+  e3?: object | null;
+  f1?: object | null;
+  f2?: object | null;
+  config?: object | null;
+}
+
+export type Notebook = NotebookInput & {
+  /** @format uuid */
+  id: string;
+};
+
+export type NotebookListItem = Notebook & {
+  group: {
+    /** @format uuid */
+    id: string;
+    nombre: string;
+  };
+  module: {
+    /** @format uuid */
+    id: string;
+    nombre: string;
+  };
+};
+
 export interface GroupInput {
   /** @maxLength 30 */
   nombre: string;
@@ -2426,6 +2474,146 @@ export class Api<
     deleteModule: (module: string, params: RequestParams = {}) =>
       this.request<void, void>({
         path: `/api/modules/${module}`,
+        method: "DELETE",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ListNotebooks
+     * @request GET:/api/notebooks
+     * @secure
+     */
+    listNotebooks: (
+      query?: {
+        /**
+         * Resultados por página
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+        user_id?: number;
+        year_id?: number;
+        /** Columna de ordenación; si se omite se ordena por group.nombre y module.nombre */
+        sort_by?: "group.nombre" | "module.nombre";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: NotebookListItem[];
+        },
+        void
+      >({
+        path: `/api/notebooks`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name CreateNotebook
+     * @request POST:/api/notebooks
+     * @secure
+     */
+    createNotebook: (data: NotebookInput, params: RequestParams = {}) =>
+      this.request<Notebook, void>({
+        path: `/api/notebooks`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ShowNotebook
+     * @request GET:/api/notebooks/{notebook}
+     * @secure
+     */
+    showNotebook: (notebook: string, params: RequestParams = {}) =>
+      this.request<NotebookListItem, void>({
+        path: `/api/notebooks/${notebook}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ReplaceNotebook
+     * @request PUT:/api/notebooks/{notebook}
+     * @secure
+     */
+    replaceNotebook: (
+      notebook: string,
+      data: NotebookInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Notebook, void>({
+        path: `/api/notebooks/${notebook}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name UpdateNotebook
+     * @request PATCH:/api/notebooks/{notebook}
+     * @secure
+     */
+    updateNotebook: (
+      notebook: string,
+      data: NotebookUpdate,
+      params: RequestParams = {},
+    ) =>
+      this.request<Notebook, void>({
+        path: `/api/notebooks/${notebook}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name DeleteNotebook
+     * @request DELETE:/api/notebooks/{notebook}
+     * @secure
+     */
+    deleteNotebook: (notebook: string, params: RequestParams = {}) =>
+      this.request<void, void>({
+        path: `/api/notebooks/${notebook}`,
         method: "DELETE",
         secure: true,
         ...params,

@@ -62,6 +62,7 @@ describe('detalle de grupo', () => {
     await flushPromises()
     expect(show).toHaveBeenCalledExactlyOnceWith('group-1')
     expect(wrapper.findAll('dd').map((item) => item.text())).toEqual(['DAW 1', 'Desarrollo web', 'Primero', '3'])
+    expect(wrapper.get('a[href="/admin/groups"] svg').attributes('data-icon')).toBe('chevron-left')
     expect(wrapper.get('a.btn-primary').attributes('href')).toBe('/admin/groups/group-1/edit')
     useLanguage().setLanguage('eu')
     await wrapper.vm.$nextTick()

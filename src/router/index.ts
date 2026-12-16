@@ -11,6 +11,36 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/notebooks',
+      name: 'notebooks',
+      component: () => import('@/views/notebooks/listNotebooksView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/notebooks/create',
+      name: 'createNotebook',
+      component: () => import('@/views/notebooks/createNotebookView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/notebooks/show/:id',
+      name: 'showNotebook',
+      component: () => import('@/views/notebooks/showNotebookView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/covers',
+      name: 'covers',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/issues',
+      name: 'issues',
+      component: () => import('@/views/MainView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/admin',
       name: 'admin',
       component: () => import('@/views/AdminView.vue'),

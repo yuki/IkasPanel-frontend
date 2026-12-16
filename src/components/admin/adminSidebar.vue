@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import {
     faChartPie, faUserGraduate, faGraduationCap, faUsers, faGear, faCalendarDays, faLandmark, 
     faPersonChalkboard, faStar, faPeopleRoof, faBrain, faChalkboardUser
 }
     from '@fortawesome/free-solid-svg-icons'
-import { useLanguage, type MessageKey } from '@/services/language'
+import { useLanguage } from '@/services/language'
 import { useYearStore } from '@/stores/year'
+import type { RouteNavLink } from '@/types/navigation'
 
 const isCollapsed = ref(false)
 const { t } = useLanguage()
@@ -28,16 +28,9 @@ const selectedYear = computed({
 
 onMounted(() => { void yearStore.loadYears() })
 
-interface NavLink {
-    id: string
-    label: MessageKey
-    route: string
-    icon: IconDefinition
-}
-
 interface NavLinkGroup {
     id: string
-    links: NavLink[]
+    links: RouteNavLink[]
 }
 
 const navLinks: NavLinkGroup[] = [
@@ -169,7 +162,7 @@ const navLinks: NavLinkGroup[] = [
                                 :exactActiveClass="'active'"
                                 :to="{ name: link.route }"
                                 :title="isCollapsed ? t(link.label) : ''">
-                                    <FontAwesomeIcon :icon="link.icon" />
+                                    <FontAwesomeIcon v-if="link.icon" :icon="link.icon"/>
                                     <span class="nav-label">{{ t(link.label) }}</span>
                             </RouterLink>
                         </li>
