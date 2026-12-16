@@ -33,7 +33,8 @@ describe('idioma de la aplicación', () => {
       routes: [
         { path: '/', name: 'main', component: MainView },
         { path: '/admin', name: 'admin', component: MainView },
-        ...['adminEnrollments', 'adminStudents', 'adminGroups', 'adminTeachers', 'adminTutors',
+        ...['notebooks', 'covers', 'issues',
+          'adminEnrollments', 'adminStudents', 'adminGroups', 'adminTeachers', 'adminTutors',
           'adminDepartments', 'adminModules', 'adminCycles', 'adminFamilies', 'adminCalendar', 'adminSettings'].map((name) => ({
           path: `/${name}`, name, component: MainView,
         })),
@@ -58,6 +59,7 @@ describe('idioma de la aplicación', () => {
     expect(window.localStorage.getItem('language')).toBe('eu')
     expect(document.documentElement.lang).toBe('eu')
     expect(main.get('h1').text()).toBe('Panela')
+    expect(main.text()).toContain('Koadernoak')
     expect(main.text()).toContain('Matrikulazioak')
     expect(main.text()).toContain('Egutegia')
     expect(main.text()).toContain('Departamentuak')
@@ -69,6 +71,7 @@ describe('idioma de la aplicación', () => {
 
     await es!.trigger('click')
     expect(main.get('h1').text()).toBe('Panel')
+    expect(main.text()).toContain('Cuadernos')
     expect(main.text()).toContain('Matriculaciones')
     expect(main.text()).toContain('Calendario')
     expect(main.text()).toContain('Departamentos')

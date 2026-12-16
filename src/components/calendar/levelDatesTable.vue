@@ -195,7 +195,7 @@ onUnmounted(() => { active = false })
     <p v-if="saved" class="alert alert-success" role="status">{{ t('levelDatesSaved') }}</p>
     <p v-if="!levels.length">{{ t('levelsEmpty') }}</p>
     <template v-else-if="error !== 'levelDatesLoadError'">
-      <div class="table-responsive">
+      <div class="table-responsive border rounded-3 overflow-auto">
         <table class="table table-bordered table-sm align-middle text-center">
           <thead>
             <tr>
@@ -231,6 +231,7 @@ onUnmounted(() => { active = false })
                   :locale="language === 'eu' ? eu : es"
                   :disabled="saving || disabled || conflict"
                   auto-apply
+                  text-input
                   teleport
                   @update:model-value="updateDate(level.id, index, $event)"
                 />

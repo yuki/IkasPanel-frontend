@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AdminSidebar from '@/components/admin/adminSidebar.vue';
 import NavBar from '@/components/main/navBar.vue'
+import NotebookSidebar from '@/components/notebooks/notebookSidebar.vue';
+import { notebookAccessError } from '@/router'
+import { useLanguage } from '@/services/language'
 
 const auth = useAuthStore()
 const route = useRoute()
+const router = useRouter()
+const { t } = useLanguage()
 </script>
 <template>
   <NavBar v-if="auth.user" />
@@ -14,8 +19,13 @@ const route = useRoute()
     <div class="row">
 
       <AdminSidebar v-if="route.path.startsWith('/admin') && auth.user && (auth.isGod() || auth.isAdmin())" />
+      <NotebookSidebar v-if="route.matched.some(record => record.name === 'showNotebook') && auth.user" />
 
       <main id="main" class="container col-lg-10 col-md-12">
+        <div v-if="notebookAccessError" class="alert alert-danger" role="alert">
+          {{ t('notebookLoadError') }}
+          <button type="button" class="btn btn-link" @click="router.push(notebookAccessError)">{{ t('retry') }}</button>
+        </div>
         <RouterView class="p-2 p-md-4"/>
       </main>
 

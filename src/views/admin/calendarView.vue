@@ -352,6 +352,7 @@ onUnmounted(() => {
             :formats="pickerFormats"
             :disabled="saving || levelSaving"
             :locale="language === 'eu' ? eu : es"
+            text-input
             @update:model-value="saved = false"
           />
           <div v-for="field in dateFields" :key="field.key" class="mt-4">
@@ -367,6 +368,7 @@ onUnmounted(() => {
               :formats="pickerFormats"
               :disabled="saving || levelSaving"
               :locale="language === 'eu' ? eu : es"
+              text-input
               @update:model-value="saved = false"
             />
           </div>

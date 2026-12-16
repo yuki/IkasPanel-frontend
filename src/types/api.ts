@@ -498,6 +498,78 @@ export type TeachingMode = TeachingModeInput & {
   id: string;
 };
 
+export interface NotebookInput {
+  /** @format uuid */
+  group_id: string;
+  year_id: number;
+  /** @format uuid */
+  module_id: string;
+  user_id: number;
+  e1?: object | null;
+  e2?: object | null;
+  e3?: object | null;
+  f1?: object | null;
+  f2?: object | null;
+  settings?: object | null;
+}
+
+export interface NotebookUpdate {
+  /** @format uuid */
+  group_id?: string;
+  year_id?: number;
+  /** @format uuid */
+  module_id?: string;
+  user_id?: number;
+  e1?: object | null;
+  e2?: object | null;
+  e3?: object | null;
+  f1?: object | null;
+  f2?: object | null;
+  settings?: object | null;
+}
+
+export type Notebook = NotebookInput & {
+  /** @format uuid */
+  id: string;
+};
+
+export type NotebookListItem = Notebook & {
+  group: {
+    /** @format uuid */
+    id: string;
+    nombre: string;
+  };
+  module: {
+    /** @format uuid */
+    id: string;
+    nombre: string;
+    nombre_eus: string;
+    horas: number | null;
+  };
+};
+
+/** Formato recomendado para la asistencia de una evaluación. El servidor no valida los campos individuales. */
+export interface NotebookAttendanceEvaluation {
+  /** Identificador de la evaluación, por ejemplo e1 o e2 */
+  evaluation?: string;
+  /** Cantidad justificada de la evaluación */
+  justified?: number;
+  /** Faltas de la evaluación */
+  absences?: {
+    /** @format date */
+    date?: string;
+    hours?: number;
+    /** Observación opcional */
+    observation?: string;
+  }[];
+}
+
+/** @example {"attendance":[{"evaluation":"e1","justified":2,"absences":[{"date":"2026-09-07","hours":2,"observation":"Cita médica"},{"date":"2026-09-09","hours":1}]},{"evaluation":"e2","justified":0,"absences":[{"date":"2027-01-11","hours":1,"observation":"Llegada tarde"}]}]} */
+export interface NotebookStudentAttendance {
+  /** Array completo de asistencia. Se recomienda un objeto por evaluación; el servidor también admite otros valores JSON. */
+  attendance: NotebookAttendanceEvaluation[];
+}
+
 export interface GroupInput {
   /** @maxLength 30 */
   nombre: string;
@@ -2428,6 +2500,261 @@ export class Api<
         path: `/api/modules/${module}`,
         method: "DELETE",
         secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ListNotebooks
+     * @request GET:/api/notebooks
+     * @secure
+     */
+    listNotebooks: (
+      query?: {
+        /**
+         * Resultados por página
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+        user_id?: number;
+        year_id?: number;
+        /** Columna de ordenación; si se omite se ordena por group.nombre y module.nombre */
+        sort_by?: "group.nombre" | "module.nombre";
+        /** Dirección; requiere sort_by y, si se omite, se usa asc */
+        sort_direction?: "asc" | "desc";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: NotebookListItem[];
+        },
+        void
+      >({
+        path: `/api/notebooks`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name CreateNotebook
+     * @request POST:/api/notebooks
+     * @secure
+     */
+    createNotebook: (data: NotebookInput, params: RequestParams = {}) =>
+      this.request<Notebook, void>({
+        path: `/api/notebooks`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ShowNotebook
+     * @request GET:/api/notebooks/{notebook}
+     * @secure
+     */
+    showNotebook: (notebook: string, params: RequestParams = {}) =>
+      this.request<NotebookListItem, void>({
+        path: `/api/notebooks/${notebook}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ReplaceNotebook
+     * @request PUT:/api/notebooks/{notebook}
+     * @secure
+     */
+    replaceNotebook: (
+      notebook: string,
+      data: NotebookInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Notebook, void>({
+        path: `/api/notebooks/${notebook}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name UpdateNotebook
+     * @request PATCH:/api/notebooks/{notebook}
+     * @secure
+     */
+    updateNotebook: (
+      notebook: string,
+      data: NotebookUpdate,
+      params: RequestParams = {},
+    ) =>
+      this.request<Notebook, void>({
+        path: `/api/notebooks/${notebook}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name DeleteNotebook
+     * @request DELETE:/api/notebooks/{notebook}
+     * @secure
+     */
+    deleteNotebook: (notebook: string, params: RequestParams = {}) =>
+      this.request<void, void>({
+        path: `/api/notebooks/${notebook}`,
+        method: "DELETE",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ShowNotebookCalendar
+     * @request GET:/api/notebook/{notebook}/calendar
+     * @secure
+     */
+    showNotebookCalendar: (notebook: string, params: RequestParams = {}) =>
+      this.request<
+        {
+          /** Fechas sin clase y periodos de vacaciones, sin duplicados */
+          noclass: (
+            | string
+            | {
+                /** @format date */
+                inicio?: string;
+                /** @format date */
+                fin?: string;
+              }
+          )[];
+          level: string[];
+        },
+        void
+      >({
+        path: `/api/notebook/${notebook}/calendar`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ListNotebookStudents
+     * @request GET:/api/notebooks/{notebook}/students
+     * @secure
+     */
+    listNotebookStudents: (notebook: string, params: RequestParams = {}) =>
+      this.request<
+        {
+          /** @format uuid */
+          id: string;
+          nombre: string;
+          apellido1: string;
+          apellido2: string | null;
+          /**
+           * ID del curso del grupo
+           * @format uuid
+           */
+          group_course_id: string;
+          /** Nombre del curso del grupo */
+          group_course_nombre: string;
+          /**
+           * ID del curso de la matrícula del módulo
+           * @format uuid
+           */
+          course_id: string | null;
+        }[],
+        void
+      >({
+        path: `/api/notebooks/${notebook}/students`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ShowNotebookStudentAttendance
+     * @request GET:/api/notebooks/{notebook}/student/{student}/attendance
+     * @secure
+     */
+    showNotebookStudentAttendance: (
+      notebook: string,
+      student: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<NotebookStudentAttendance, void>({
+        path: `/api/notebooks/${notebook}/student/${student}/attendance`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Sustituye todo el array attendance. Obtén el array y ETag con GET, conserva los registros necesarios y envía el array completo con If-Match. Si hay conflicto, vuelve a cargar los datos.
+     *
+     * @tags Notebooks
+     * @name UpdateNotebookStudentAttendance
+     * @request PUT:/api/notebooks/{notebook}/student/{student}/attendance
+     * @secure
+     */
+    updateNotebookStudentAttendance: (
+      notebook: string,
+      student: string,
+      data: NotebookStudentAttendance,
+      params: RequestParams = {},
+    ) =>
+      this.request<NotebookStudentAttendance, void>({
+        path: `/api/notebooks/${notebook}/student/${student}/attendance`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
         ...params,
       }),
 

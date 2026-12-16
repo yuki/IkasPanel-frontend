@@ -16,6 +16,19 @@ The administration students page displays a paginated list using the links retur
 Its page-size selector offers 15, 30, 50, or 100 results and resets to the first page when changed.
 Students can be sorted by code, name, first surname, or email using the column headers; sorting
 is performed by the API before pagination.
+Saving notebook weekly hours loads the notebook calendar and stores `classSessions` alongside
+the hours. E1, E2 and E3 contain `{ data, duration }` entries for class dates from calendar level
+ranges 0–1, 2–3 and 4–5, inclusive; the duration is the corresponding weekday's weekly hours.
+Weekends, zero-hour weekdays and no-class dates or vacation ranges are excluded. F1 and F2 contain
+the dates at level positions 6 and 7.
+The attendance view loads notebook students and displays only the selected evaluation's configured
+sessions. Attendance is loaded and autosaved per student using the notebook attendance API and ETags.
+The module absence percentage uses its configured hours and accumulates absences through the selected
+evaluation; values above 20% are highlighted. Missing or zero module hours make the percentage unavailable.
+Attendance entries must fit their session's duration and justified hours cannot exceed total absences.
+The application warns before navigating away from unsaved changes.
+The attendance detail dialog persists observations, including on days with zero absences.
+Conflicting updates are not overwritten: reload the affected student after preserving local changes.
 
 ## Recommended IDE Setup
 

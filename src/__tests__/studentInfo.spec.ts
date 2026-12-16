@@ -84,6 +84,7 @@ describe('ficha del alumno', () => {
     await flushPromises()
     expect(show).toHaveBeenCalledWith('student-1')
     expect(router.currentRoute.value.name).toBe('adminStudentInfo')
+    expect(wrapper.get('a svg').attributes('data-icon')).toBe('chevron-left')
     expect(wrapper.get('h1').text()).toBe('Ane García')
     expect(wrapper.text()).toContain('12345678A')
     expect(wrapper.text()).toContain('ane@example.com')

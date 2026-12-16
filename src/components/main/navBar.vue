@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useTheme } from '@/services/theme'
 import { useLanguage } from '@/services/language'
+import type { RouteNavLink } from '@/types/navigation'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -11,6 +12,12 @@ const { theme, resolvedTheme, setTheme } = useTheme()
 const { language, setLanguage, t } = useLanguage()
 const userMenu = ref<HTMLDetailsElement | null>(null)
 const imageBase = `${import.meta.env.BASE_URL}img/`
+
+const navLinks: RouteNavLink[] = [
+  { id: 'notebooks', label: 'notebooks', route: 'notebooks' },
+  { id: 'covers', label: 'covers', route: 'covers' },
+  { id: 'issues', label: 'issues', route: 'issues' },
+]
 
 const themeOptions = {
   light: { icon: `${import.meta.env.BASE_URL}img/icons/sun-solid-full.svg` },
@@ -62,15 +69,15 @@ onUnmounted(() => {
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="#">{{ t('link1') }}</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#">{{ t('link2') }}</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#">{{ t('link3') }}</a>
+      <ul class="nav nav-pills me-auto mb-2 mb-lg-0">
+        <li v-for="link in navLinks" :key="link.id" class="nav-item px-4">
+            <RouterLink
+                :class="'nav-link gap-2 d-flex align-items-center ' + ($route.name !==  link.id ? 'link-body-emphasis' : '')"
+                :exactActiveClass="'active'"
+                :to="{ name: link.route }"
+            >
+              <span class="nav-label">{{ t(link.label) }}</span>
+            </RouterLink>
         </li>
       </ul>
       <form class="d-flex me-3" role="search">

@@ -1,22 +1,14 @@
 <script setup lang="ts">
 import SettingsYear from '@/components/admin/settings/settingsYear.vue'
 import settingsUpload from '@/components/admin/settings/settingsUpload.vue'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faClock, faFileArrowUp } from '@fortawesome/free-solid-svg-icons'
-import { useLanguage, type MessageKey } from '@/services/language'
-import type { Component } from 'vue'
+import { useLanguage } from '@/services/language'
+import type { ComponentNavLink } from '@/types/navigation'
 
 const { t } = useLanguage()
 
-interface NavLink {
-    id: string
-    label: MessageKey
-    icon: IconDefinition
-    component: Component 
-}
-
-const sections: NavLink[] = [
+const sections: ComponentNavLink[] = [
     {
         id: 'uploadMatriculations',
         label: 'settingsUploadMatriculations',

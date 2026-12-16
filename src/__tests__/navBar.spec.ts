@@ -5,6 +5,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import NavBar from '@/components/main/navBar.vue'
 import { useAuthStore } from '@/stores/auth'
 import { initTheme } from '@/services/theme'
+import { useLanguage } from '@/services/language'
+import appRouter from '@/router'
 import { nextTick } from 'vue'
 
 describe('navegación del dashboard', () => {
@@ -41,12 +43,43 @@ describe('navegación del dashboard', () => {
       routes: [
         { path: '/', name: 'dashboard', component: { template: '<div />' } },
         { path: '/login', name: 'login', component: { template: '<div />' } },
+        { path: '/notebooks', name: 'notebooks', component: { template: '<div />' } },
+        { path: '/covers', name: 'covers', component: { template: '<div />' } },
+        { path: '/issues', name: 'issues', component: { template: '<div />' } },
       ],
     })
     const auth = useAuthStore()
     auth.user = { id: 1, name: 'Test', roles: [], permissions: [] }
     return { wrapper: mount(NavBar, { global: { plugins: [router] } }), router, auth }
   }
+
+  it('muestra los enlaces de navegación traducidos y conserva el enlace activo', async () => {
+    const { wrapper, router } = mountNav()
+    await router.push('/notebooks')
+    await router.isReady()
+    const links = wrapper.findAll('.nav-pills .nav-link')
+    expect(links.map((link) => link.text())).toEqual(['Cuadernos', 'Guardias', 'Incidencias'])
+    expect(links.map((link) => link.attributes('href'))).toEqual(
+      ['notebooks', 'covers', 'issues'].map((name) => appRouter.resolve({ name }).href),
+    )
+    expect(links[0]!.classes()).toContain('active')
+    expect(links[0]!.attributes('aria-current')).toBe('page')
+    expect(links[1]!.attributes('aria-current')).toBeUndefined()
+    expect(links[2]!.attributes('aria-current')).toBeUndefined()
+
+    await links[1]!.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('covers')
+    expect(links[0]!.classes()).not.toContain('active')
+    expect(links[1]!.classes()).toContain('active')
+    expect(links[1]!.attributes('aria-current')).toBe('page')
+
+    useLanguage().setLanguage('eu')
+    await nextTick()
+    expect(links.map((link) => link.text())).toEqual(['Koadernoak', 'Zaintzak', 'Matxurak'])
+    useLanguage().setLanguage('es')
+    wrapper.unmount()
+  })
 
   it('actualiza el logo al cambiar el tema y la preferencia del sistema', async () => {
     const { wrapper } = mountNav()
