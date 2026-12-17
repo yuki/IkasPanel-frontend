@@ -116,7 +116,7 @@ describe('sidebar de administración', () => {
 
   it('agrupa los enlaces con el estilo de navegación actualizado y distingue la ruta actual', () => {
     const wrapper = mountSidebar('adminStudents')
-    const groups = wrapper.findAll('.offcanvas-body > .border-bottom').slice(1)
+    const groups = wrapper.findAll('.offcanvas-body > .border-top')
 
     expect(groups).toHaveLength(4)
     for (const group of groups) {

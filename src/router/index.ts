@@ -1,6 +1,23 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
+const evaluaciones = ['e1', 'e2', 'e3']
+const apartados = ['class', 'attendance', 'activities', 'grades']
+
+const rutasNotebook = evaluaciones.flatMap(evaluacion =>
+  apartados.map(apartado => ({
+    path: `/notebooks/show/:id/${evaluacion}/${apartado}`,
+    name: `notebook${evaluacion.toUpperCase()}${apartado}`,
+    component: () => import('@/views/notebooks/pruebaView.vue'),
+    props: {
+      evaluacion,
+      apartado
+    },
+    meta: { requiresAuth: true }
+  }))
+)
+
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -28,6 +45,7 @@ const router = createRouter({
       component: () => import('@/views/notebooks/showNotebookView.vue'),
       meta: { requiresAuth: true },
     },
+    ...rutasNotebook,
     {
       path: '/covers',
       name: 'covers',

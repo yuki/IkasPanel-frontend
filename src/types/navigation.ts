@@ -12,6 +12,12 @@ export interface RouteNavLink extends NavLink {
   icon?: IconDefinition
 }
 
+export interface NavLinkGroup {
+  id: string
+  title?: MessageKey
+  links: RouteNavLink[]
+}
+
 export interface ComponentNavLink extends NavLink {
   component: Component
   icon: IconDefinition
