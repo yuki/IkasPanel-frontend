@@ -300,7 +300,7 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <div class="table-responsive border rounded-3 overflow-auto my-4">
-      <table class="table table-sm table-hover align-middle mb-0 attendance-table">
+      <table class="table table-bordered table-sm table-hover align-middle mb-0 attendance-table">
         <colgroup>
           <col v-for="(width, index) in columnWidths" :key="index" :style="{ width: `${width}px` }" />
 
@@ -437,7 +437,7 @@ onBeforeUnmount(() => {
                 :aria-invalid="!validAbsence(attendance[row.id]?.absences[session.data] ?? 0, session.duration)
                   " :value="attendance[row.id]?.absences[session.data] ?? ''"
                 @input="updateAbsence(row.id, session.data, $event)" />
-                <button type="button" class="btn btn-outline-secondary"
+                <button type="button" class="btn btn-secondary"
                   :disabled="reloading[row.id]"
                   :aria-label="`${t('notebookAttendanceEdit')} - ${row.name} - ${formatDate(session.data)}`"
                   :title="attendance[row.id]?.observations[session.data] || undefined"
@@ -516,10 +516,10 @@ onBeforeUnmount(() => {
 .sticky-cell {
   position: sticky;
   left: 0;
-  z-index: 1;
+  z-index: 10;
 }
 
 thead .sticky-cell {
-  z-index: 2;
+  z-index: 10;
 }
 </style>

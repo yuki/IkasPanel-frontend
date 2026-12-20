@@ -11,6 +11,7 @@ import { useNotebookStore } from '@/stores/notebook'
 import type { NotebookListItem } from '@/types/api'
 
 vi.mock('@/views/notebooks/attendanceView.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('@/views/notebooks/lessondayView.vue', () => ({ default: { template: '<div />' } }))
 
 const notebook: NotebookListItem = {
   id: 'one', group_id: 'group', module_id: 'module', user_id: 1, year_id: 2026,

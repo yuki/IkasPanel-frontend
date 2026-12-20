@@ -14,16 +14,18 @@ export function confirmAttendanceNavigation() {
   return [...navigationGuards].every((guard) => guard())
 }
 
-interface AutosaveOptions {
+interface AutosaveOptions<T> {
   delay?: number
   save: (
     studentId: string,
-    payload: StudentAttendancePayload
+    payload: T
   ) => Promise<void>
-  getPayload: (studentId: string) => StudentAttendancePayload
+  getPayload: (studentId: string) => T
+  isConflict?: (error: unknown) => boolean
+  errorMessage?: string
 }
 
-export function useAttendanceAutosave(options: AutosaveOptions) {
+export function useAttendanceAutosave<T = StudentAttendancePayload>(options: AutosaveOptions<T>) {
   const delay = options.delay ?? 1500
 
   const status = reactive<Record<string, SaveStatus>>({})
@@ -57,6 +59,7 @@ export function useAttendanceAutosave(options: AutosaveOptions) {
     )
 
     clearTimer(studentId)
+    flushAfterSave.delete(studentId)
     if (conflicts.has(studentId)) {
       status[studentId] = 'conflict'
       return
@@ -107,13 +110,13 @@ export function useAttendanceAutosave(options: AutosaveOptions) {
         status[studentId] = 'saved'
       }
     } catch (error) {
-      if (error instanceof AttendanceConflictError) {
+      if (options.isConflict ? options.isConflict(error) : error instanceof AttendanceConflictError) {
         conflicts.add(studentId)
         clearTimer(studentId)
         flushAfterSave.delete(studentId)
         status[studentId] = 'conflict'
       } else if (versions.get(studentId) === version) status[studentId] = 'error'
-      console.error('Error guardando asistencia:', error)
+      console.error(options.errorMessage ?? 'Error guardando asistencia:', error)
     } finally {
       saving.delete(studentId)
 

@@ -1,3 +1,5 @@
 <template>
-  asd
+  <section>
+    asd
+  </section>
 </template>

@@ -94,6 +94,23 @@ export async function loadStudentAttendance(
   return parseAttendance(response.data, response.headers['etag'], evaluation)
 }
 
+export async function loadNotebookStudentsAttendance(
+  notebookId: string,
+  evaluation: string,
+): Promise<Map<string, StudentAttendanceSnapshot>> {
+  const response = await generatedApi.api.listNotebookStudentsAttendance(notebookId)
+  if (!Array.isArray(response.data)) throw new Error('Invalid attendance list')
+  const result = new Map<string, StudentAttendanceSnapshot>()
+  for (const item of response.data) {
+    if (!isRecord(item) || typeof item.student_id !== 'string' || !item.student_id ||
+        result.has(item.student_id)) {
+      throw new Error('Invalid or duplicate attendance student')
+    }
+    result.set(item.student_id, parseAttendance(item, item.etag, evaluation))
+  }
+  return result
+}
+
 export async function saveStudentAttendance(
   notebookId: string,
   studentId: string,

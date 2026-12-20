@@ -7,11 +7,13 @@ import AttendanceView from '@/views/notebooks/attendanceView.vue'
 import AttendanceTable from '@/components/notebooks/AttendanceTable.vue'
 import NavBar from '@/components/main/navBar.vue'
 import { confirmAttendanceNavigation } from '@/composables/useAttendanceAutosave'
+import router from '@/router'
 import { ApiError, generatedApi } from '@/services/api'
 import type { StudentAttendanceSnapshot } from '@/services/attendanceService'
 import { useLanguage } from '@/services/language'
 import { useNotebookStore } from '@/stores/notebook'
-import type { NotebookListItem, NotebookStudentAttendance } from '@/types/api'
+import { useAuthStore } from '@/stores/auth'
+import type { NotebookListItem, NotebookStudentAttendance, NotebookStudentsAttendanceItem } from '@/types/api'
 
 function response<T>(data: T, etag = '"v1"'): AxiosResponse<T> {
   return { data, status: 200, statusText: 'OK', headers: { etag }, config: { headers: new AxiosHeaders() } }
@@ -47,6 +49,16 @@ const students = [
     group_course_id: 'course', group_course_nombre: 'Curso', course_id: 'course' },
 ]
 
+function attendanceList(
+  first: NotebookStudentAttendance = { attendance: [] },
+  etag = '"v1"',
+): NotebookStudentsAttendanceItem[] {
+  return [
+    { student_id: 'other-uuid', attendance: [], etag: '"other"' },
+    { student_id: 'student-uuid', attendance: first.attendance, etag },
+  ]
+}
+
 async function mountView() {
   const pinia = createPinia()
   setActivePinia(pinia)
@@ -69,6 +81,7 @@ async function mountView() {
 describe('asistencia del cuaderno', () => {
   beforeEach(() => {
     vi.spyOn(generatedApi.api, 'showNotebookStudentAttendance').mockResolvedValue(response({ attendance: [] }))
+    vi.spyOn(generatedApi.api, 'listNotebookStudentsAttendance').mockResolvedValue(response(attendanceList()))
     vi.spyOn(generatedApi.api, 'updateNotebookStudentAttendance')
       .mockImplementation(async (_notebook, _student, data) => response(data, '"v2"'))
   })
@@ -86,6 +99,8 @@ describe('asistencia del cuaderno', () => {
     await flushPromises()
 
     expect(list).toHaveBeenCalledExactlyOnceWith('one')
+    expect(generatedApi.api.listNotebookStudentsAttendance).toHaveBeenCalledExactlyOnceWith('one')
+    expect(generatedApi.api.showNotebookStudentAttendance).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('García, Ane')
     expect(wrapper.text()).toContain('López Pérez, Iker')
     expect(wrapper.text()).toContain('07/09')
@@ -104,6 +119,30 @@ describe('asistencia del cuaderno', () => {
     await flushPromises()
     expect(wrapper.findAll('tbody tr')[0]!.findAll('input')).toHaveLength(1)
     expect(wrapper.findAll('tbody tr')[0]!.findAll('td')[1]!.text()).toBe('—')
+    wrapper.unmount()
+  })
+
+  it('muestra la evaluación de la ruta y la traduce al cambiar de idioma', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const auth = useAuthStore()
+    auth.user = { id: 1, name: 'Test', roles: [], permissions: [] }
+    vi.spyOn(auth, 'fetchUser').mockResolvedValue()
+    vi.spyOn(generatedApi.api, 'showNotebook').mockResolvedValue(response(notebook))
+    vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response(students))
+    await router.push('/notebooks/one/e1/attendance')
+    const wrapper = mount({ template: '<RouterView />' }, { global: { plugins: [pinia, router] } })
+    await flushPromises()
+    expect(wrapper.get('h1').text()).toBe('Asistencia · 1ª Evaluación')
+    await router.push('/notebooks/one/e2/attendance')
+    await flushPromises()
+    expect(wrapper.get('h1').text()).toBe('Asistencia · 2ª Evaluación')
+    useLanguage().setLanguage('eu')
+    await flushPromises()
+    expect(wrapper.get('h1').text()).toBe('Asistentzia · 2. Ebaluazioa')
+    await router.push('/notebooks/one/e3/attendance')
+    await flushPromises()
+    expect(wrapper.get('h1').text()).toBe('Asistentzia · 3. Ebaluazioa')
     wrapper.unmount()
   })
 
@@ -136,12 +175,12 @@ describe('asistencia del cuaderno', () => {
       } },
     }))
     vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response(students))
-    vi.mocked(generatedApi.api.showNotebookStudentAttendance).mockImplementation(async (_id, studentId) =>
-      response({ attendance: studentId === 'student-uuid' ? [
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance).mockResolvedValue(
+      response(attendanceList({ attendance: [
         { evaluation: 'e1', absences: [{ date: '2026-09-07', hours: 2 }] },
         { evaluation: 'e2', absences: [{ date: '2026-10-05', hours: 0 }] },
         { evaluation: 'e3', absences: [{ date: '2027-01-11', hours: 1 }] },
-      ] : [] }),
+      ] })),
     )
     const { wrapper } = await mountView()
     await flushPromises()
@@ -190,8 +229,8 @@ describe('asistencia del cuaderno', () => {
   it('informa del error si una evaluación anterior tiene faltas inválidas', async () => {
     vi.spyOn(generatedApi.api, 'showNotebook').mockResolvedValue(response(notebook))
     vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response(students))
-    vi.mocked(generatedApi.api.showNotebookStudentAttendance)
-      .mockResolvedValue(response({ attendance: [{ evaluation: 'e1', absences: [{ date: '2026-09-07' }] }] }))
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance)
+      .mockResolvedValue(response(attendanceList({ attendance: [{ evaluation: 'e1', absences: [{ date: '2026-09-07' }] }] })))
     const { wrapper } = await mountView()
     await flushPromises()
     await wrapper.setProps({ evaluacion: 'e2' })
@@ -206,6 +245,9 @@ describe('asistencia del cuaderno', () => {
     vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response([
       ...students,
       { ...students[1]!, id: 'repeater-uuid', nombre: 'Nerea', course_id: 'other-course' },
+    ]))
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance).mockResolvedValue(response([
+      ...attendanceList(), { student_id: 'repeater-uuid', attendance: [], etag: '"repeater"' },
     ]))
     const { wrapper } = await mountView()
     await flushPromises()
@@ -279,6 +321,45 @@ describe('asistencia del cuaderno', () => {
       { attendance: [{ evaluation: 'e1', absences: [{ date: '2026-09-07', hours: 2 }], justified: 0 }] },
       { headers: { 'If-Match': '"v1"' } },
     )
+    wrapper.unmount()
+  })
+
+  it('asocia la asistencia y el ETag a cada alumno aunque la respuesta conjunta esté desordenada', async () => {
+    vi.spyOn(generatedApi.api, 'showNotebook').mockResolvedValue(response(notebook))
+    vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response(students))
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance).mockResolvedValue(response([
+      { student_id: 'other-uuid', etag: '"other-version"', attendance: [
+        { evaluation: 'e1', justified: 0, absences: [{ date: '2026-09-07', hours: 2, observation: 'Otra' }] },
+      ] },
+      { student_id: 'student-uuid', etag: '"first-version"', attendance: [
+        { evaluation: 'e1', justified: 0, absences: [{ date: '2026-09-07', hours: 1 }] },
+        { evaluation: 'e2', absences: [{ date: '2026-10-05', hours: 3 }] },
+      ] },
+    ]))
+    const put = vi.mocked(generatedApi.api.updateNotebookStudentAttendance)
+    const { wrapper } = await mountView()
+    await flushPromises()
+    const rows = wrapper.findAll('tbody tr')
+    expect((rows[0]!.findAll('input')[1]!.element as HTMLInputElement).value).toBe('1')
+    expect((rows[1]!.findAll('input')[1]!.element as HTMLInputElement).value).toBe('2')
+    expect(rows[1]!.find('td[title="Otra"]').exists()).toBe(true)
+    vi.useFakeTimers()
+    await rows[0]!.findAll('input')[1]!.setValue('2')
+    await rows[1]!.findAll('input')[1]!.setValue('1')
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(put).toHaveBeenCalledTimes(2)
+    expect(put).toHaveBeenCalledWith(
+      'one', 'student-uuid', { attendance: [
+        { evaluation: 'e1', justified: 0, absences: [{ date: '2026-09-07', hours: 2 }] },
+        { evaluation: 'e2', absences: [{ date: '2026-10-05', hours: 3 }] },
+      ] }, { headers: { 'If-Match': '"first-version"' } },
+    )
+    expect(put).toHaveBeenCalledWith(
+      'one', 'other-uuid', { attendance: [
+        { evaluation: 'e1', justified: 0, absences: [{ date: '2026-09-07', hours: 1, observation: 'Otra' }] },
+      ] }, { headers: { 'If-Match': '"other-version"' } },
+    )
+    expect(generatedApi.api.showNotebookStudentAttendance).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 
@@ -532,8 +613,8 @@ describe('asistencia del cuaderno', () => {
     }
     vi.spyOn(generatedApi.api, 'showNotebook').mockResolvedValue(response(notebook))
     vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response(students))
-    vi.mocked(generatedApi.api.showNotebookStudentAttendance)
-      .mockResolvedValueOnce(response(stored, '"original"'))
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance)
+      .mockResolvedValueOnce(response(attendanceList(stored, '"original"')))
     const put = vi.mocked(generatedApi.api.updateNotebookStudentAttendance)
     const { wrapper } = await mountView()
     await flushPromises()
@@ -586,19 +667,21 @@ describe('asistencia del cuaderno', () => {
     expect(put).toHaveBeenCalledTimes(1)
     expect(confirmAttendanceNavigation()).toBe(false)
     await row.get('button.btn-link').trigger('click')
-    expect(get).toHaveBeenCalledTimes(2)
+    expect(get).not.toHaveBeenCalled()
     expect((input.element as HTMLInputElement).value).toBe('1.5')
     confirm.mockReturnValue(true)
     get.mockRejectedValueOnce(new Error('offline'))
     await row.get('button.btn-link').trigger('click')
     await vi.advanceTimersByTimeAsync(0)
     expect(row.text()).toContain('No se pudo recargar')
+    expect(get).toHaveBeenCalledExactlyOnceWith('one', 'student-uuid')
     expect((input.element as HTMLInputElement).value).toBe('1.5')
     get.mockResolvedValueOnce(response({
       attendance: [{ evaluation: 'e1', justified: 0, absences: [{ date: '2026-09-07', hours: 1 }] }],
     }, '"server"'))
     await row.get('button.btn-link').trigger('click')
     await vi.advanceTimersByTimeAsync(0)
+    expect(get).toHaveBeenCalledTimes(2)
     expect((input.element as HTMLInputElement).value).toBe('1')
     expect(row.text()).not.toContain('ha cambiado en el servidor')
     await input.setValue('2')
@@ -614,10 +697,10 @@ describe('asistencia del cuaderno', () => {
     vi.spyOn(generatedApi.api, 'showNotebook').mockResolvedValue(response(notebook))
     vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response(students))
     const get = vi.mocked(generatedApi.api.showNotebookStudentAttendance)
-    get.mockResolvedValue(response({ attendance: [
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance).mockResolvedValue(response(attendanceList({ attendance: [
       { evaluation: 'e1', absences: [{ date: '2026-09-07', hours: 1 }] },
       { evaluation: 'e2', absences: [{ date: '2026-10-05', hours: 0 }] },
-    ] }))
+    ] })))
     vi.mocked(generatedApi.api.updateNotebookStudentAttendance).mockRejectedValueOnce(new ApiError(412, 'Conflict'))
     const { wrapper } = await mountView()
     await flushPromises()
@@ -647,12 +730,60 @@ describe('asistencia del cuaderno', () => {
   ])('muestra error de carga ante %s en lugar de datos vacíos', async (_description, attendanceResponse) => {
     vi.spyOn(generatedApi.api, 'showNotebook').mockResolvedValue(response(notebook))
     vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response(students))
-    vi.mocked(generatedApi.api.showNotebookStudentAttendance).mockResolvedValueOnce(attendanceResponse)
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance).mockResolvedValueOnce(response(
+      attendanceList(attendanceResponse.data, attendanceResponse.headers['etag']),
+    ))
     const { wrapper } = await mountView()
     await flushPromises()
     expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo cargar')
     expect(wrapper.find('table').exists()).toBe(false)
     expect(generatedApi.api.updateNotebookStudentAttendance).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['falta un alumno', [attendanceList()[0]!]],
+    ['sobra un alumno', [...attendanceList(), { student_id: 'extra', attendance: [], etag: '"extra"' }]],
+    ['un alumno está duplicado', [...attendanceList(), attendanceList()[0]!]],
+    ['el identificador está vacío', [{ student_id: '', attendance: [], etag: '"v1"' }, attendanceList()[0]!]],
+  ])('muestra error si %s en la respuesta conjunta', async (_description, entries) => {
+    vi.spyOn(generatedApi.api, 'showNotebook').mockResolvedValue(response(notebook))
+    vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response(students))
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance).mockResolvedValueOnce(response(entries))
+    const { wrapper } = await mountView()
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo cargar')
+    expect(wrapper.find('table').exists()).toBe(false)
+    expect(generatedApi.api.showNotebookStudentAttendance).not.toHaveBeenCalled()
+    expect(generatedApi.api.updateNotebookStudentAttendance).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('muestra un grupo vacío sin crear asistencias ficticias', async () => {
+    vi.spyOn(generatedApi.api, 'showNotebook').mockResolvedValue(response(notebook))
+    vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response([]))
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance).mockResolvedValue(response([]))
+    const { wrapper } = await mountView()
+    await flushPromises()
+    expect(wrapper.find('table').exists()).toBe(true)
+    expect(wrapper.find('tbody input').exists()).toBe(false)
+    expect(generatedApi.api.showNotebookStudentAttendance).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('permite reintentar un fallo del endpoint conjunto', async () => {
+    vi.spyOn(generatedApi.api, 'showNotebook').mockResolvedValue(response(notebook))
+    vi.spyOn(generatedApi.api, 'listNotebookStudents').mockResolvedValue(response(students))
+    const bulk = vi.mocked(generatedApi.api.listNotebookStudentsAttendance)
+    bulk.mockRejectedValueOnce(new Error('offline'))
+    const { wrapper } = await mountView()
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('No se pudo cargar')
+    await wrapper.get('[role="alert"] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('García, Ane')
+    expect(bulk).toHaveBeenCalledTimes(2)
+    expect(generatedApi.api.showNotebookStudentAttendance).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 
@@ -711,7 +842,7 @@ describe('asistencia del cuaderno', () => {
     await vi.advanceTimersByTimeAsync(5000)
     expect(put).toHaveBeenCalledTimes(2)
     expect(put.mock.calls[1]![3]).toEqual({ headers: { 'If-Match': '"v1"' } })
-    expect(get).toHaveBeenCalledTimes(2)
+    expect(get).not.toHaveBeenCalled()
     expect(row.text()).toContain('Guardado')
     wrapper.unmount()
   })
@@ -741,10 +872,34 @@ describe('asistencia del cuaderno', () => {
     vi.spyOn(generatedApi.api, 'listNotebookStudents')
       .mockReturnValueOnce(new Promise((resolve) => { resolveStudents = resolve }))
       .mockResolvedValueOnce(response([students[1]!]))
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance).mockImplementation(async (id) =>
+      response(id === 'two' ? [attendanceList()[0]!] : attendanceList()),
+    )
     const { router, wrapper } = await mountView()
     await router.push('/notebooks/two/attendance')
     await flushPromises()
     resolveStudents(response(students))
+    await flushPromises()
+    expect(wrapper.text()).toContain('López Pérez, Iker')
+    expect(wrapper.text()).not.toContain('García, Ane')
+    wrapper.unmount()
+  })
+
+  it('descarta la asistencia conjunta del cuaderno anterior si llega tarde', async () => {
+    let resolveAttendance!: (value: AxiosResponse<NotebookStudentsAttendanceItem[]>) => void
+    vi.spyOn(generatedApi.api, 'showNotebook')
+      .mockResolvedValueOnce(response(notebook))
+      .mockResolvedValueOnce(response({ ...notebook, id: 'two' }))
+    vi.spyOn(generatedApi.api, 'listNotebookStudents').mockImplementation(async (id) =>
+      response(id === 'two' ? [students[1]!] : students),
+    )
+    vi.mocked(generatedApi.api.listNotebookStudentsAttendance)
+      .mockReturnValueOnce(new Promise((resolve) => { resolveAttendance = resolve }))
+      .mockResolvedValueOnce(response([attendanceList()[0]!]))
+    const { router, wrapper } = await mountView()
+    await router.push('/notebooks/two/attendance')
+    await flushPromises()
+    resolveAttendance(response(attendanceList()))
     await flushPromises()
     expect(wrapper.text()).toContain('López Pérez, Iker')
     expect(wrapper.text()).not.toContain('García, Ane')

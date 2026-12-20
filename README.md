@@ -22,13 +22,16 @@ ranges 0–1, 2–3 and 4–5, inclusive; the duration is the corresponding week
 Weekends, zero-hour weekdays and no-class dates or vacation ranges are excluded. F1 and F2 contain
 the dates at level positions 6 and 7.
 The attendance view loads notebook students and displays only the selected evaluation's configured
-sessions. Attendance is loaded and autosaved per student using the notebook attendance API and ETags.
+sessions. Attendance is loaded in one request for all students and autosaved per student using ETags.
 The module absence percentage uses its configured hours and accumulates absences through the selected
 evaluation; values above 20% are highlighted. Missing or zero module hours make the percentage unavailable.
 Attendance entries must fit their session's duration and justified hours cannot exceed total absences.
 The application warns before navigating away from unsaved changes.
 The attendance detail dialog persists observations, including on days with zero absences.
 Conflicting updates are not overwritten: reload the affected student after preserving local changes.
+The teaching-activities view loads the selected evaluation's sessions and autosaves each edited row
+after 1.5 seconds of inactivity. ETags prevent overwriting concurrent changes; preserve local edits
+before reloading a conflicting session.
 
 ## Recommended IDE Setup
 

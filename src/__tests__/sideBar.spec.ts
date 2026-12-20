@@ -44,7 +44,7 @@ describe('títulos del menú lateral', () => {
     await router.isReady()
     const wrapper = mount(NotebookSidebar, { global: { plugins: [pinia, router] } })
     const header = wrapper.findAll('.offcanvas-body > span')
-    expect(header.map((item) => item.text())).toEqual(['Grupo', 'Módulo'])
+    expect(header.map((item) => item.text())).toEqual(['Grupo', 'Módulo (100 h)'])
     const groups = wrapper.findAll('.offcanvas-body > .border-top')
     expect(groups).toHaveLength(4)
     expect(groups.map((group) => group.findAll('.nav-link').length)).toEqual([4, 4, 4, 1])
@@ -84,7 +84,7 @@ describe('títulos del menú lateral', () => {
     })
     await navigation
     await flushPromises()
-    expect(wrapper.findAll('.offcanvas-body > span').map((item) => item.text())).toEqual(['Otro grupo', 'Módulo'])
+    expect(wrapper.findAll('.offcanvas-body > span').map((item) => item.text())).toEqual(['Otro grupo', 'Módulo (100 h)'])
     wrapper.unmount()
   })
 })

@@ -12,6 +12,28 @@
 
 type UtilRequiredKeys<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, K>>;
 
+export interface NotebookLessonday {
+  /** @format uuid */
+  notebook_id: string;
+  evaluation: "e1" | "e2" | "e3";
+  /** @format date */
+  date: string;
+  /** Cualquier valor JSON o null */
+  lessonday:
+    | object
+    | null
+    | any[]
+    | null
+    | string
+    | null
+    | number
+    | null
+    | boolean
+    | null;
+  /** ETag fuerte de la fila, incluidas las comillas */
+  etag: string;
+}
+
 export interface LoginInput {
   /** @format password */
   password: string;
@@ -568,6 +590,17 @@ export interface NotebookAttendanceEvaluation {
 export interface NotebookStudentAttendance {
   /** Array completo de asistencia. Se recomienda un objeto por evaluación; el servidor también admite otros valores JSON. */
   attendance: NotebookAttendanceEvaluation[];
+}
+
+export interface NotebookStudentsAttendanceItem {
+  /** @format uuid */
+  student_id: string;
+  attendance: NotebookAttendanceEvaluation[];
+  /**
+   * ETag fuerte, entre comillas, compatible con If-Match del PUT individual
+   * @example ""version""
+   */
+  etag: string;
 }
 
 export interface GroupInput {
@@ -2717,6 +2750,26 @@ export class Api<
      * No description
      *
      * @tags Notebooks
+     * @name ListNotebookStudentsAttendance
+     * @request GET:/api/notebooks/{notebook}/students/attendance
+     * @secure
+     */
+    listNotebookStudentsAttendance: (
+      notebook: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<NotebookStudentsAttendanceItem[], void>({
+        path: `/api/notebooks/${notebook}/students/attendance`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
      * @name ShowNotebookStudentAttendance
      * @request GET:/api/notebooks/{notebook}/student/{student}/attendance
      * @secure
@@ -2750,6 +2803,68 @@ export class Api<
     ) =>
       this.request<NotebookStudentAttendance, void>({
         path: `/api/notebooks/${notebook}/student/${student}/attendance`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Notebooks
+     * @name ListNotebookLessondays
+     * @request GET:/api/notebooks/{notebook}/lessondays
+     * @secure
+     */
+    listNotebookLessondays: (
+      notebook: string,
+      query?: {
+        evaluation?: "e1" | "e2" | "e3";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<NotebookLessonday[], void>({
+        path: `/api/notebooks/${notebook}/lessondays`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Crea con If-None-Match: * o sustituye con If-Match y un ETag fuerte obtenido de GET o PUT. La fecha es única por cuaderno; al actualizar se puede cambiar su evaluación. Se requiere exactamente una cabecera condicional.
+     *
+     * @tags Notebooks
+     * @name PutNotebookLessonday
+     * @request PUT:/api/notebooks/{notebook}/lessondays/{evaluation}/{date}
+     * @secure
+     */
+    putNotebookLessonday: (
+      notebook: string,
+      evaluation: "e1" | "e2" | "e3",
+      date: string,
+      data: {
+        /** Cualquier valor JSON o null */
+        lessonday:
+          | object
+          | null
+          | any[]
+          | null
+          | string
+          | null
+          | number
+          | null
+          | boolean
+          | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<NotebookLessonday, void>({
+        path: `/api/notebooks/${notebook}/lessondays/${evaluation}/${date}`,
         method: "PUT",
         body: data,
         secure: true,
