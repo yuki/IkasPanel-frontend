@@ -45,9 +45,9 @@ export function useTableNavigation<SortField extends string>(name: string, sorta
     })
   }
 
-  function watchQuery(refresh: () => void) {
+  function watchQuery(refresh: () => void, extraQuery?: () => unknown) {
     return watch(
-      [() => route.query.page, () => route.query.per_page, () => route.query.sort_by, () => route.query.sort_direction],
+      [() => route.query.page, () => route.query.per_page, () => route.query.sort_by, () => route.query.sort_direction, ...(extraQuery ? [extraQuery] : [])],
       refresh,
       { immediate: true },
     )

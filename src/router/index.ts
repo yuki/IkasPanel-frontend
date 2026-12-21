@@ -34,6 +34,18 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/absences',
+      name: 'absences',
+      component: () => import('@/views/absences/ListAbsences.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/absences/create',
+      name: 'createAbsence',
+      component: () => import('@/views/absences/CreateEditAbsence.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/notebooks',
       name: 'notebooks',
       component: () => import('@/views/notebooks/listNotebooksView.vue'),
@@ -59,12 +71,6 @@ const router = createRouter({
           meta: { requiresAuth: true, notebookIsSetted: false },
         },
       ]
-    },    
-    {
-      path: '/covers',
-      name: 'covers',
-      component: () => import('@/views/MainView.vue'),
-      meta: { requiresAuth: true },
     },
     {
       path: '/issues',
@@ -78,6 +84,12 @@ const router = createRouter({
       component: () => import('@/views/AdminView.vue'),
       meta: { requiresAuth: true, requiresAdmin: true },
       children: [
+        {
+          path: 'search',
+          name: 'adminSearch',
+          component: () => import('@/views/admin/searchView.vue'),
+          meta: { requiresAuth: true, requiresAdmin: true },
+        },
         {
           path: 'calendar',
           name: 'adminCalendar',

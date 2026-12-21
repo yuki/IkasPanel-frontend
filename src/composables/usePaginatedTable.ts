@@ -13,6 +13,7 @@ export function usePaginatedTable<Item, SortField extends string>(
   name: string,
   sortableFields: readonly SortField[],
   fetchPage: (query: TableQuery<SortField>) => Promise<Pagination & { data: Item[] }>,
+  extraQuery?: () => unknown,
 ) {
   const navigation = useTableNavigation(name, sortableFields)
   const { pageSize, sortBy, sortDirection, hasInvalidSort, routePage, watchQuery } = navigation
@@ -62,7 +63,7 @@ export function usePaginatedTable<Item, SortField extends string>(
     }
   }
 
-  watchQuery(refresh)
+  watchQuery(refresh, extraQuery)
   onUnmounted(() => { requestId++ })
 
   return { ...navigation, pageData, loading, error, invalidPage, invalidPageSize, invalidSort, refresh }

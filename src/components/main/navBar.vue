@@ -11,11 +11,12 @@ const router = useRouter()
 const { theme, resolvedTheme, setTheme } = useTheme()
 const { language, setLanguage, t } = useLanguage()
 const userMenu = ref<HTMLDetailsElement | null>(null)
+const searchText = ref('')
 const imageBase = `${import.meta.env.BASE_URL}img/`
 
 const navLinks: RouteNavLink[] = [
   { id: 'notebooks', label: 'notebooks', route: 'notebooks' },
-  { id: 'covers', label: 'covers', route: 'covers' },
+  { id: 'absences', label: 'absences', route: 'absences' },
   { id: 'issues', label: 'issues', route: 'issues' },
 ]
 
@@ -41,6 +42,12 @@ function closeOnEscape(event: KeyboardEvent) {
 async function logout() {
   await auth.logout()
   await router.push({ name: 'login' })
+}
+
+function searchStudents() {
+  const q = searchText.value.trim()
+  if (q.length < 5 || q.length > 255) return
+  void router.push({ name: 'adminSearch', query: { q } })
 }
 
 onMounted(() => {
@@ -80,9 +87,10 @@ onUnmounted(() => {
             </RouterLink>
         </li>
       </ul>
-      <form class="d-flex me-3" role="search">
-        <input class="form-control me-2" type="search" :placeholder="t('search')" :aria-label="t('search')"/>
-        <button class="btn btn-outline-success" type="submit">{{ t('search') }}</button>
+      <form class="d-flex me-3" role="search" @submit.prevent="searchStudents">
+        <input v-model="searchText" class="form-control me-2" type="search" maxlength="255" :placeholder="t('search')" :aria-label="t('search')" aria-describedby="search-help"/>
+        <button class="btn btn-outline-success" type="submit" :disabled="searchText.trim().length < 5">{{ t('search') }}</button>
+        <span id="search-help" class="visually-hidden">{{ t('searchMinimum') }}</span>
       </form>
       <div class="d-flex align-items-center gap-2">
         <div class="dropdown">

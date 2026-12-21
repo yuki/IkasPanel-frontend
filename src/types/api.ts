@@ -505,6 +505,54 @@ export type Calendar = CalendarInput & {
   id: number;
 };
 
+export interface AbsenceFields {
+  user_ausente?: number;
+  created_by?: number;
+  /** @format date */
+  fecha?: string;
+  horas?: string;
+  /** @format uuid */
+  group_id?: string;
+  aula?: string;
+  tarea?: string;
+}
+
+export type AbsenceInput = UtilRequiredKeys<
+  AbsenceFields,
+  | "user_ausente"
+  | "created_by"
+  | "fecha"
+  | "horas"
+  | "group_id"
+  | "aula"
+  | "tarea"
+>;
+
+export type Absence = AbsenceInput & {
+  /** @format uuid */
+  id: string;
+  /** @format date-time */
+  created_at?: string;
+  /** @format date-time */
+  updated_at?: string;
+};
+
+export type AbsenceListItem = Absence & {
+  absent_user: {
+    id: number;
+    name: string;
+  };
+  creator: {
+    id: number;
+    name: string;
+  };
+  group: {
+    /** @format uuid */
+    id: string;
+    nombre: string;
+  };
+};
+
 export interface TeachingModeInput {
   codigo: number;
   nombre: string;
@@ -932,6 +980,145 @@ export class Api<
   SecurityDataType extends unknown,
 > extends HttpClient<SecurityDataType> {
   api = {
+    /**
+     * No description
+     *
+     * @tags Absences
+     * @name ListAbsences
+     * @request GET:/api/absences
+     * @secure
+     */
+    listAbsences: (
+      query?: {
+        /**
+         * Resultados por página
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+        /**
+         * Filtrar por fecha de ausencia
+         * @format date
+         */
+        fecha?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: AbsenceListItem[];
+        },
+        void
+      >({
+        path: `/api/absences`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Absences
+     * @name CreateAbsence
+     * @request POST:/api/absences
+     * @secure
+     */
+    createAbsence: (data: AbsenceInput, params: RequestParams = {}) =>
+      this.request<Absence, void>({
+        path: `/api/absences`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Absences
+     * @name ShowAbsence
+     * @request GET:/api/absences/{absence}
+     * @secure
+     */
+    showAbsence: (absence: string, params: RequestParams = {}) =>
+      this.request<Absence, void>({
+        path: `/api/absences/${absence}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Absences
+     * @name ReplaceAbsence
+     * @request PUT:/api/absences/{absence}
+     * @secure
+     */
+    replaceAbsence: (
+      absence: string,
+      data: AbsenceInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Absence, void>({
+        path: `/api/absences/${absence}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Absences
+     * @name UpdateAbsence
+     * @request PATCH:/api/absences/{absence}
+     * @secure
+     */
+    updateAbsence: (
+      absence: string,
+      data: AbsenceFields,
+      params: RequestParams = {},
+    ) =>
+      this.request<Absence, void>({
+        path: `/api/absences/${absence}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Absences
+     * @name DeleteAbsence
+     * @request DELETE:/api/absences/{absence}
+     * @secure
+     */
+    deleteAbsence: (absence: string, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/absences/${absence}`,
+        method: "DELETE",
+        secure: true,
+        ...params,
+      }),
+
     /**
      * @description Procesa el fichero XLSM de matrículas. Hoja TUTORES (opcional, se procesa después): inserta o actualiza guardians por DIE_TUT (no cambia), vincula con el alumno por COD_ALU (= cod_alumno) y guarda DES_RELACION_TUT en la columna pivote relacion; las columnas no mapeadas se guardan en datos_adicionales del tutor; las filas sin DIE_TUT o con alumno inexistente se reportan como error. Hoja ALUMNOS: la primera fila es la cabecera; cada fila se inserta o actualiza (por cod_alumno) en students. Cabeceras mapeadas, p. ej. NOMBRE_ALU → nombre, APELLIDO_1_ALU → apellido1; el resto de columnas se guardan en datos_adicionales. La hoja MATRICULAS es opcional y se importa usando el año indicado. Solo God y Admin.
      *
@@ -2943,6 +3130,58 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Students
+     * @name SearchStudents
+     * @request GET:/api/students/search
+     * @secure
+     */
+    searchStudents: (
+      query: {
+        /**
+         * Texto a buscar en los datos identificativos y de contacto
+         * @maxLength 255
+         */
+        q: string;
+        /**
+         * Resultados por página
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+        sort_by?:
+          | "cod_alumno"
+          | "nombre"
+          | "apellido1"
+          | "documento"
+          | "email"
+          | "numero_ss"
+          | "die"
+          | "pasaporte";
+        /** Requiere sort_by */
+        sort_direction?: "asc" | "desc";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: Student[];
+        },
+        void
+      >({
+        path: `/api/students/search`,
+        method: "GET",
+        query: query,
+        secure: true,
         format: "json",
         ...params,
       }),

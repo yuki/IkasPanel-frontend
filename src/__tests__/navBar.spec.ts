@@ -44,14 +44,34 @@ describe('navegación del dashboard', () => {
         { path: '/', name: 'dashboard', component: { template: '<div />' } },
         { path: '/login', name: 'login', component: { template: '<div />' } },
         { path: '/notebooks', name: 'notebooks', component: { template: '<div />' } },
-        { path: '/covers', name: 'covers', component: { template: '<div />' } },
+        { path: '/absences', name: 'absences', component: { template: '<div />' } },
         { path: '/issues', name: 'issues', component: { template: '<div />' } },
+        { path: '/admin/search', name: 'adminSearch', component: { template: '<div />' } },
       ],
     })
     const auth = useAuthStore()
     auth.user = { id: 1, name: 'Test', roles: [], permissions: [] }
     return { wrapper: mount(NavBar, { global: { plugins: [router] } }), router, auth }
   }
+
+  it('solo busca con al menos cinco caracteres y reinicia los parámetros anteriores', async () => {
+    const { wrapper, router } = mountNav()
+    await router.push('/admin/search?q=anterior&page=2')
+    const input = wrapper.get('input[type="search"]')
+    const button = wrapper.get('form[role="search"] button')
+    await input.setValue(' abcd ')
+    expect(button.attributes('disabled')).toBeDefined()
+    await wrapper.get('form[role="search"]').trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.query.q).toBe('anterior')
+    await input.setValue(' abcde ')
+    expect(button.attributes('disabled')).toBeUndefined()
+    await wrapper.get('form[role="search"]').trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('adminSearch')
+    expect(router.currentRoute.value.query).toEqual({ q: 'abcde' })
+    wrapper.unmount()
+  })
 
   it('muestra los enlaces de navegación traducidos y conserva el enlace activo', async () => {
     const { wrapper, router } = mountNav()
@@ -60,7 +80,7 @@ describe('navegación del dashboard', () => {
     const links = wrapper.findAll('.nav-pills .nav-link')
     expect(links.map((link) => link.text())).toEqual(['Cuadernos', 'Guardias', 'Incidencias'])
     expect(links.map((link) => link.attributes('href'))).toEqual(
-      ['notebooks', 'covers', 'issues'].map((name) => appRouter.resolve({ name }).href),
+      ['notebooks', 'absences', 'issues'].map((name) => appRouter.resolve({ name }).href),
     )
     expect(links[0]!.classes()).toContain('active')
     expect(links[0]!.attributes('aria-current')).toBe('page')
@@ -69,7 +89,7 @@ describe('navegación del dashboard', () => {
 
     await links[1]!.trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.name).toBe('covers')
+    expect(router.currentRoute.value.name).toBe('absences')
     expect(links[0]!.classes()).not.toContain('active')
     expect(links[1]!.classes()).toContain('active')
     expect(links[1]!.attributes('aria-current')).toBe('page')

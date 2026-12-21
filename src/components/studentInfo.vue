@@ -137,7 +137,7 @@ onUnmounted(() => { requestId++ })
 
 <template>
   <section>
-    <BackToLink :link="{ name: 'adminStudents', query: route.query }" :name="t('backToStudents')" />
+    <BackToLink :link="{ name: typeof route.query.q === 'string' ? 'adminSearch' : 'adminStudents', query: route.query }" :name="t('backToStudents')" />
     <p v-if="loading" role="status">{{ t('studentLoading') }}</p>
     <div v-else-if="error" class="alert alert-danger" role="alert">
       {{ t('studentLoadError') }}

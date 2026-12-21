@@ -53,6 +53,7 @@ async function setup(path: string) {
         template: '<StudentsTable :students="students" :sort-by="null" sort-direction="asc" />',
       }) },
       { path: '/admin/students/:id', name: 'adminStudentInfo', component: StudentInfo },
+      { path: '/admin/search', name: 'adminSearch', component: { template: '<div />' } },
       { path: '/admin/enrollments', name: 'adminEnrollments', component: { template: '<div />' } },
       { path: '/admin/enrollments/:id', name: 'adminEnrollmentInfo', component: EnrollmentInfoView },
     ],
@@ -77,6 +78,17 @@ afterEach(() => {
 })
 
 describe('ficha del alumno', () => {
+  it('vuelve a los resultados de búsqueda conservando sus parámetros', async () => {
+    vi.spyOn(generatedApi.api, 'showStudent').mockResolvedValue(response(student))
+    const { router, wrapper } = await setup('/admin/students/student-1?q=garcia&page=2')
+    await flushPromises()
+    await wrapper.get('a').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('adminSearch')
+    expect(router.currentRoute.value.query).toEqual({ q: 'garcia', page: '2' })
+    wrapper.unmount()
+  })
+
   it('abre la ficha desde la tabla y conserva la consulta al volver', async () => {
     const show = vi.spyOn(generatedApi.api, 'showStudent').mockResolvedValue(response(student))
     const { router, wrapper } = await setup('/admin/students?page=2&sort_by=nombre')
