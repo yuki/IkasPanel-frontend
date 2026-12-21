@@ -74,7 +74,28 @@ async function fillForm(wrapper: Awaited<ReturnType<typeof mountView>>['wrapper'
 
 describe('crear guardia', () => {
   beforeEach(() => { useLanguage().setLanguage('es') })
-  afterEach(() => { vi.restoreAllMocks(); useLanguage().setLanguage('es') })
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); useLanguage().setLanguage('es') })
+
+  it('muestra y guarda la fecha local de hoy por defecto', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 23, 0, 30))
+    mockOptions()
+    const create = vi.spyOn(generatedApi.api, 'createAbsence').mockResolvedValue(response(absence))
+    const { wrapper } = await mountView()
+    await flushPromises()
+    expect((wrapper.get('#absence-date').element as HTMLInputElement).value).toBe('2026/12/23')
+    await wrapper.get('#absence-hours input[value="11:00-11:30"]').setValue(true)
+    await wrapper.get('#absence-group').setValue('group-1')
+    await wrapper.get('#absence-classroom').setValue('A1')
+    await wrapper.get('#absence-task').setValue('Ejercicios')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(create).toHaveBeenCalledExactlyOnceWith({
+      user_ausente: 1, created_by: 1, fecha: '2026-12-23', horas: '11:00-11:30',
+      group_id: 'group-1', aula: 'A1', tarea: 'Ejercicios',
+    })
+    wrapper.unmount()
+  })
 
   it('carga todas las opciones, selecciona el usuario actual y crea la guardia', async () => {
     const { users, groups } = mockOptions()
@@ -142,6 +163,20 @@ describe('crear guardia', () => {
     await flushPromises()
     await fillForm(wrapper)
     await wrapper.get('#absence-hours input[value="11:00-11:30"]').setValue(false)
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
+    await wrapper.get('form').trigger('submit')
+    expect(create).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('sigue exigiendo docente para una ausencia prevista', async () => {
+    mockOptions()
+    const create = vi.spyOn(generatedApi.api, 'createAbsence')
+    const { wrapper } = await mountView()
+    await flushPromises()
+    await fillForm(wrapper)
+    await wrapper.get('#absence-user').setValue('')
+    expect(wrapper.get('#absence-user').attributes('required')).toBeDefined()
     expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
     await wrapper.get('form').trigger('submit')
     expect(create).not.toHaveBeenCalled()

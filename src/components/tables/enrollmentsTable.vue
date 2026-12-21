@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { useLanguage } from '@/services/language'
 import type { generatedApi } from '@/services/api'
-import { useTheme } from '@/services/theme'
 import SortableHeader from '@/components/tables/sortableHeader.vue'
 import type { Enrollment } from '@/types/api'
+import GeneralTable from '@/components/tables/generalTable.vue'
 
 type EnrollmentSortField = NonNullable<NonNullable<Parameters<typeof generatedApi.api.listEnrollments>[0]>['sort_by']>
-const { resolvedTheme } = useTheme()
 defineProps<{
   enrollments: Enrollment[]
   sortBy: EnrollmentSortField | null
@@ -43,8 +42,8 @@ function enrollmentShift(value: Enrollment['turno']): string {
 
 <template>
   <div class="table-responsive border rounded-3 overflow-auto my-4">
-    <table class="table table-striped table-hover mb-0">
-      <thead :class="`${resolvedTheme === 'light' ? 'table-dark' : 'table-light'}`">
+    <GeneralTable>
+      <template #thead>
         <tr>
           <SortableHeader class="student-column" :label="t('student')" :direction="sortBy === 'student.apellido1' ? sortDirection : null" @sort="emit('sort', 'student.apellido1', $event)" />
           <SortableHeader :label="t('academicYear')" :direction="sortBy === 'year' ? sortDirection : null" @sort="emit('sort', 'year', $event)" />
@@ -53,8 +52,8 @@ function enrollmentShift(value: Enrollment['turno']): string {
 
           <SortableHeader :label="t('shift')" :direction="sortBy === 'turno' ? sortDirection : null" @sort="emit('sort', 'turno', $event)" />
         </tr>
-      </thead>
-      <tbody class="table-group-divider">
+      </template>
+      <template #tbody>
         <tr v-for="enrollment in enrollments" :key="enrollment.id" class="position-relative">
           <td class="student-column">
             <RouterLink :to="{ name: 'adminStudentInfo', params: { id: enrollment.student_id } }">{{ studentName(enrollment) }}</RouterLink>
@@ -69,17 +68,7 @@ function enrollmentShift(value: Enrollment['turno']): string {
           <td class="text-nowrap">{{ display(enrollment.cycle?.level?.nombre) }}</td>
           <td>{{ enrollmentShift(enrollment.turno) }}</td>
         </tr>
-      </tbody>
-    </table>
+      </template>
+    </GeneralTable>
   </div>
 </template>
-
-<style scoped>
-/* .student-column {
-  min-width: 4rem;
-}
-
-.cycle-column {
-  max-width: 25rem;
-} */
-</style>

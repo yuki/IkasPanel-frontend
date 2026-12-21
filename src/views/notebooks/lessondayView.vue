@@ -9,9 +9,7 @@ import { emptyLessonFields, LessonConflictError, loadLessons, saveLesson, type L
 import { getNotebookEvaluationKey } from '@/services/notebookEvaluation'
 import { getNotebookSessions, type NotebookSession } from '@/services/notebookSessions'
 import { useNotebookStore } from '@/stores/notebook'
-import { useTheme } from '@/services/theme'
-
-const { resolvedTheme } = useTheme()
+import GeneralTable from '@/components/tables/generalTable.vue'
 
 const props = defineProps<{ evaluacion: string; apartado: string }>()
 const route = useRoute()
@@ -161,8 +159,8 @@ onUnmounted(() => { request++ })
     <p v-else-if="invalidSettings" class="alert alert-danger" role="alert">{{ t('notebookSettingsInvalid') }}</p>
     <template v-else>
       <div class="table-responsive border rounded-3 overflow-auto my-4">
-        <table class="table table-sm table-bordered table-hover align-middle mb-0 attendance-table">
-          <thead :class="`${resolvedTheme === 'light' ? 'table-dark' : 'table-light'}`">
+        <GeneralTable>
+          <template #thead>
             <tr>
               <th rowspan="2" scope="col" class="text-center">{{ t('notebookLessonDate') }}</th>
               <th rowspan="2" scope="col" class="text-center">{{ t('notebookLessonHours') }}</th>
@@ -176,8 +174,8 @@ onUnmounted(() => { request++ })
               <th scope="col" class="text-center">{{ t('notebookLessonUnit') }}</th>
               <th scope="col" class="text-center">{{ t('notebookLessonName') }}</th>
             </tr>
-          </thead>
-          <tbody>
+          </template>
+          <template #tbody>
             <tr v-for="row in rows" :key="row.data">
               <th scope="row">
                 <time :datetime="row.data">{{ formatDate(row.data) }}</time>
@@ -214,8 +212,8 @@ onUnmounted(() => { request++ })
             <tr v-if="rows.length === 0">
               <td colspan="8" class="text-center text-muted">{{ t('notebookLessonEmpty') }}</td>
             </tr>
-          </tbody>
-        </table>
+          </template>
+        </GeneralTable>
       </div>
     </template>
   </section>

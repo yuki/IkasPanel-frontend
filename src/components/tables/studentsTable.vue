@@ -2,9 +2,8 @@
 import { useLanguage } from '@/services/language'
 import type { generatedApi } from '@/services/api'
 import type { Student } from '@/types/api'
-import { useTheme } from '@/services/theme'
 import SortableHeader from '@/components/tables/sortableHeader.vue'
-const { resolvedTheme } = useTheme()
+import GeneralTable from '@/components/tables/generalTable.vue'
 
 type StudentSortField = NonNullable<NonNullable<Parameters<typeof generatedApi.api.listStudents>[0]>['sort_by']>
 defineProps<{
@@ -18,8 +17,8 @@ const { t } = useLanguage()
 
 <template>
   <div class="table-responsive border rounded-3 overflow-auto my-4">
-    <table class="table table-striped table-hover mb-0">
-      <thead :class="`${resolvedTheme === 'light' ? 'table-dark' : 'table-light'}`">
+    <GeneralTable>
+      <template #thead>
         <tr>
           <SortableHeader :label="t('studentCode')" :direction="sortBy === 'cod_alumno' ? sortDirection : null" @sort="emit('sort', 'cod_alumno', $event)" />
           <SortableHeader :label="t('firstName')" :direction="sortBy === 'nombre' ? sortDirection : null" @sort="emit('sort', 'nombre', $event)" />
@@ -27,8 +26,8 @@ const { t } = useLanguage()
           <th scope="col">{{ t('secondSurname') }}</th>
           <SortableHeader :label="t('email')" :direction="sortBy === 'email' ? sortDirection : null" @sort="emit('sort', 'email', $event)" />
         </tr>
-      </thead>
-      <tbody class="table-group-divider">
+      </template>
+      <template #tbody>
         <tr v-for="student in students" :key="student.id" class="position-relative">
           <td>{{ student.cod_alumno }}</td>
           <td><RouterLink class="stretched-link" :to="{ name: 'adminStudentInfo', params: { id: student.id }, query: $route.query }">{{ student.nombre }}</RouterLink></td>
@@ -36,7 +35,7 @@ const { t } = useLanguage()
           <td>{{ student.apellido2 }}</td>
           <td>{{ student.email }}</td>
         </tr>
-      </tbody>
-    </table>
+      </template>
+    </GeneralTable>
   </div>
 </template>

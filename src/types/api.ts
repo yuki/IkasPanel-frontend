@@ -505,8 +505,46 @@ export type Calendar = CalendarInput & {
   id: number;
 };
 
+export interface CoverFields {
+  user_id?: number;
+  /** @format date */
+  fecha?: string;
+  /** @maxLength 255 */
+  hora?: string;
+  observaciones?: string | null;
+}
+
+export type CoverInput = UtilRequiredKeys<
+  CoverFields,
+  "user_id" | "fecha" | "hora"
+>;
+
+export type Cover = CoverInput & {
+  /** @format uuid */
+  id: string;
+  /** @format date-time */
+  created_at?: string;
+  /** @format date-time */
+  updated_at?: string;
+};
+
+export type CoverListItem = Cover & {
+  user: {
+    id: number;
+    name: string;
+  };
+  pivot: {
+    /** @format uuid */
+    absence_id: string;
+    /** @format uuid */
+    cover_id: string;
+    /** @example "2026-12-23 10:00:00" */
+    created_at: string;
+  };
+};
+
 export interface AbsenceFields {
-  user_ausente?: number;
+  user_ausente?: number | null;
   created_by?: number;
   /** @format date */
   fecha?: string;
@@ -541,7 +579,7 @@ export type AbsenceListItem = Absence & {
   absent_user: {
     id: number;
     name: string;
-  };
+  } | null;
   creator: {
     id: number;
     name: string;
@@ -551,6 +589,7 @@ export type AbsenceListItem = Absence & {
     id: string;
     nombre: string;
   };
+  covers: CoverListItem[];
 };
 
 export interface TeachingModeInput {
@@ -1004,6 +1043,11 @@ export class Api<
          * @format date
          */
         fecha?: string;
+        /**
+         * Con fecha, incluye también las ausencias posteriores; sin fecha, no modifica el listado.
+         * @default false
+         */
+        incluir_posteriores?: boolean;
       },
       params: RequestParams = {},
     ) =>
@@ -1116,6 +1160,38 @@ export class Api<
         path: `/api/absences/${absence}`,
         method: "DELETE",
         secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Absences
+     * @name AttachCoverToAbsence
+     * @summary Asocia una cobertura a una ausencia
+     * @request POST:/api/absences/{absence}/cover/{cover}
+     * @secure
+     */
+    attachCoverToAbsence: (
+      absence: string,
+      cover: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        {
+          /** @format uuid */
+          absence_id: string;
+          /** @format uuid */
+          cover_id: string;
+          /** @example "2026-12-23 10:00:00" */
+          created_at: string;
+        },
+        void
+      >({
+        path: `/api/absences/${absence}/cover/${cover}`,
+        method: "POST",
+        secure: true,
+        format: "json",
         ...params,
       }),
 
@@ -1536,6 +1612,140 @@ export class Api<
     deleteCourse: (course: string, params: RequestParams = {}) =>
       this.request<void, void>({
         path: `/api/courses/${course}`,
+        method: "DELETE",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Covers
+     * @name ListCovers
+     * @request GET:/api/covers
+     * @secure
+     */
+    listCovers: (
+      query?: {
+        /**
+         * Resultados por página
+         * @min 1
+         * @max 200
+         * @default 50
+         */
+        per_page?: number;
+        /** @min 1 */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<
+        Pagination & {
+          data: Cover[];
+        },
+        void
+      >({
+        path: `/api/covers`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Covers
+     * @name CreateCover
+     * @request POST:/api/covers
+     * @secure
+     */
+    createCover: (data: CoverInput, params: RequestParams = {}) =>
+      this.request<Cover, void>({
+        path: `/api/covers`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Covers
+     * @name ShowCover
+     * @request GET:/api/covers/{cover}
+     * @secure
+     */
+    showCover: (cover: string, params: RequestParams = {}) =>
+      this.request<Cover, void>({
+        path: `/api/covers/${cover}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Covers
+     * @name ReplaceCover
+     * @request PUT:/api/covers/{cover}
+     * @secure
+     */
+    replaceCover: (
+      cover: string,
+      data: CoverInput,
+      params: RequestParams = {},
+    ) =>
+      this.request<Cover, void>({
+        path: `/api/covers/${cover}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Covers
+     * @name UpdateCover
+     * @request PATCH:/api/covers/{cover}
+     * @secure
+     */
+    updateCover: (
+      cover: string,
+      data: CoverFields,
+      params: RequestParams = {},
+    ) =>
+      this.request<Cover, void>({
+        path: `/api/covers/${cover}`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Covers
+     * @name DeleteCover
+     * @request DELETE:/api/covers/{cover}
+     * @secure
+     */
+    deleteCover: (cover: string, params: RequestParams = {}) =>
+      this.request<void, void>({
+        path: `/api/covers/${cover}`,
         method: "DELETE",
         secure: true,
         ...params,

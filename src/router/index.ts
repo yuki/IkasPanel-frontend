@@ -40,12 +40,6 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
-      path: '/absences/create',
-      name: 'createAbsence',
-      component: () => import('@/views/absences/CreateEditAbsence.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
       path: '/notebooks',
       name: 'notebooks',
       component: () => import('@/views/notebooks/listNotebooksView.vue'),

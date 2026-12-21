@@ -9,6 +9,7 @@ import {
 } from '@/composables/useAttendanceAutosave'
 import { useLanguage } from '@/services/language'
 import { useTheme } from '@/services/theme'
+import GeneralTable from '@/components/tables/generalTable.vue'
 
 const { resolvedTheme } = useTheme()
 const { language, t } = useLanguage()
@@ -300,14 +301,16 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <div class="table-responsive border rounded-3 overflow-auto my-4">
-      <table class="table table-bordered table-sm table-hover align-middle mb-0 attendance-table">
-        <colgroup>
+      <GeneralTable class="table-bordered table-sm attendance-table" :column-widths="columnWidths">
+        <template #colgroup>
+          <colgroup>
           <col v-for="(width, index) in columnWidths" :key="index" :style="{ width: `${width}px` }" />
 
           <col v-for="date in dates" :key="date" style="width: 105px" />
         </colgroup>
+        </template>
 
-        <thead :class="`${resolvedTheme === 'light' ? 'table-dark' : 'table-light'}`">
+        <template #thead>
           <tr>
             <th rowspan="2" class="sticky-cell student-column text-start ps-3" scope="col">
               {{ t('student') }}
@@ -343,9 +346,9 @@ onBeforeUnmount(() => {
               {{ session.duration }} {{ t('notebookAttendanceHourAbbreviation') }}
             </th>
           </tr>
-        </thead>
+        </template>
 
-        <tbody>
+        <template #tbody>
           <tr v-for="row in rows" :key="row.id">
             <th :class="'sticky-cell student-column ps-3 py-2 ' +
               `${resolvedTheme === 'light' ? 'table-dark' : 'table-light'}`
@@ -455,8 +458,8 @@ onBeforeUnmount(() => {
               {{ t('studentsEmpty') }}
             </td>
           </tr>
-        </tbody>
-      </table>
+        </template>
+      </GeneralTable>
     </div>
     <dialog ref="dialog" class="attendance-dialog rounded border shadow" aria-labelledby="attendance-dialog-title"
       @close="onDialogClosed">

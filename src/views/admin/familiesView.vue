@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import TitlePagination from '@/components/tables/titlePagination.vue'
+import GeneralTable from '@/components/tables/generalTable.vue'
 import SortableHeader from '@/components/tables/sortableHeader.vue'
 import TablePagination from '@/components/tables/tablePagination.vue'
 import { usePaginatedTable } from '@/composables/usePaginatedTable'
 import { generatedApi } from '@/services/api'
 import { useLanguage } from '@/services/language'
-import { useTheme } from '@/services/theme'
 import type { Family } from '@/types/api'
 
 type FamiliesQuery = NonNullable<Parameters<typeof generatedApi.api.listFamilies>[0]>
@@ -13,7 +13,6 @@ type FamilySortField = NonNullable<FamiliesQuery['sort_by']>
 const sortableFields = ['nombre', 'nombre_corto'] as const satisfies readonly FamilySortField[]
 
 const { t } = useLanguage()
-const { resolvedTheme } = useTheme()
 const {
   pageData: familiesPage, loading, error, invalidPage, invalidPageSize, invalidSort,
   pageSize, sortBy, sortDirection, changePageSize, changeSort, refresh,
@@ -38,20 +37,20 @@ const {
     <template v-else-if="familiesPage">
       <p v-if="!familiesPage.data.length">{{ t('familiesEmpty') }}</p>
       <div v-else class="table-responsive border rounded-3 overflow-auto my-4">
-        <table class="table table-striped table-hover mb-0">
-          <thead :class="resolvedTheme === 'light' ? 'table-dark' : 'table-light'">
+        <GeneralTable>
+          <template #thead>
             <tr>
               <SortableHeader :label="t('firstName')" :direction="sortBy === 'nombre' ? sortDirection : null" @sort="changeSort('nombre', $event)" />
               <SortableHeader :label="t('shortName')" :direction="sortBy === 'nombre_corto' ? sortDirection : null" @sort="changeSort('nombre_corto', $event)" />
             </tr>
-          </thead>
-          <tbody class="table-group-divider">
+          </template>
+          <template #tbody>
             <tr v-for="family in familiesPage.data" :key="family.id">
               <td>{{ family.nombre }}</td>
               <td>{{ family.nombre_corto }}</td>
             </tr>
-          </tbody>
-        </table>
+          </template>
+        </GeneralTable>
       </div>
       <TablePagination :pagination="familiesPage" />
     </template>
