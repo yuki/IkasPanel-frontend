@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SideBar from '@/components/sideBar.vue'
 import { useNotebookStore } from '@/stores/notebook'
-import { faChartPie, faPersonChalkboard, faFilePen, faUserSlash, faGear } from '@fortawesome/free-solid-svg-icons'
+import { faChartPie, faPersonChalkboard, faFilePen, faUserSlash, faGear, faChessBoard } from '@fortawesome/free-solid-svg-icons'
 import { useLanguage } from '@/services/language'
 const { t } = useLanguage()
 
@@ -48,6 +48,12 @@ titles.forEach((title, i) => {
 navLinks.push({
   id: 'notebookSettings',
   links: [
+    {
+      id: 'notebookClassRoomSettings',
+      label: 'notebookClassRoomSettings',
+      route: 'notebookClassRoomSettings',
+      icon: faChessBoard,
+    },
     {
       id: 'notebookSettings',
       label: 'settings',

@@ -47,7 +47,7 @@ describe('títulos del menú lateral', () => {
     expect(header.map((item) => item.text())).toEqual(['Grupo', 'Módulo (100 h)'])
     const groups = wrapper.findAll('.offcanvas-body > .border-top')
     expect(groups).toHaveLength(4)
-    expect(groups.map((group) => group.findAll('.nav-link').length)).toEqual([4, 4, 4, 1])
+    expect(groups.map((group) => group.findAll('.nav-link').length)).toEqual([4, 4, 4, 2])
     expect(wrapper.findAll('.nav-link').map((link) => link.attributes('href'))).toEqual(
       [
         ...['e1', 'e2', 'e3'].flatMap((evaluation) =>
@@ -55,6 +55,7 @@ describe('títulos del menú lateral', () => {
             `/notebooks/notebook-1/${evaluation}/${section}`,
           ),
         ),
+        '/notebooks/notebook-1/classroom',
         '/notebooks/notebook-1/settings',
       ],
     )

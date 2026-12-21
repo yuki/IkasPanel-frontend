@@ -70,6 +70,12 @@ const router = createRouter({
           component: () => import('@/views/notebooks/settingsView.vue'),
           meta: { requiresAuth: true, notebookIsSetted: false },
         },
+        {
+          path: 'classroom',
+          name: 'notebookClassRoomSettings',
+          component: () => import('@/views/notebooks/classRoomView.vue'),
+          meta: { requiresAuth: true, notebookIsSetted: false },
+        },
       ]
     },
     {

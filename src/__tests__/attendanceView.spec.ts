@@ -271,7 +271,7 @@ describe('asistencia del cuaderno', () => {
     })
     const router = createRouter({
       history: createMemoryHistory(),
-      routes: ['notebooks', 'covers', 'issues'].map((name) => ({
+      routes: ['notebooks', 'covers', 'issues', 'absences'].map((name) => ({
         path: `/${name}`, name, component: { template: '<div />' },
       })),
     })

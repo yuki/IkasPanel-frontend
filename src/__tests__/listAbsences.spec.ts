@@ -30,6 +30,7 @@ const absence: AbsenceListItem = {
   id: 'absence-1', user_ausente: 1, created_by: 2, fecha: '2026-10-12',
   horas: '2-3', group_id: 'group-1', aula: 'A1', tarea: 'Ejercicios',
   absent_user: { id: 1, name: 'Ane' }, creator: { id: 2, name: 'Creator hidden' },
+  group: { id: 'group-1', nombre: '2º DAW' },
 }
 
 async function mountAbsences(path = '/absences') {
@@ -70,7 +71,7 @@ describe('listado de guardias', () => {
     expect(wrapper.get('h1').text()).toBe('Guardias')
     expect(list).toHaveBeenLastCalledWith({ page: 1, per_page: 50 })
     expect(wrapper.findAll('th').map((header) => header.text())).toEqual([
-      'Docente ausente', 'Fecha', 'Horas', 'ID del grupo', 'Aula', 'Tarea',
+      'Fecha', 'Horas', 'Docente ausente', 'ID del grupo', 'Aula', 'Tarea', '',
     ])
     expect(wrapper.get('tbody').text()).toContain('Ane')
     expect(wrapper.get('tbody').text()).toContain('2026-10-12')
