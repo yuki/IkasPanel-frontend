@@ -1,16 +1,21 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRoute, useRouter } from 'vue-router'
 import AdminSidebar from '@/components/admin/adminSidebar.vue';
 import NavBar from '@/components/main/navBar.vue'
 import NotebookSidebar from '@/components/notebooks/notebookSidebar.vue';
-import { notebookAccessError } from '@/router'
+import { notebookAccessError, updateDocumentTitle } from '@/router'
 import { useLanguage } from '@/services/language'
 
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
-const { t } = useLanguage()
+const { language, t } = useLanguage()
+
+watch(language, () => {
+  updateDocumentTitle(route)
+})
 </script>
 <template>
   <NavBar v-if="auth.user" />
