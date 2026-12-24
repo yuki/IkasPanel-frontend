@@ -196,7 +196,7 @@ onUnmounted(() => { active = false })
     <p v-if="!levels.length">{{ t('levelsEmpty') }}</p>
     <template v-else-if="error !== 'levelDatesLoadError'">
       <div class="table-responsive border rounded-3 overflow-auto">
-        <table class="table table-bordered table-sm align-middle text-center">
+        <table class="table table-bordered table-sm table-striped table-hover align-middle text-center mb-0">
           <thead>
             <tr>
               <th rowspan="2" scope="col">{{ t('level') }}</th>

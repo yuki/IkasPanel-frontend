@@ -301,7 +301,7 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <div class="table-responsive border rounded-3 overflow-auto my-4">
-      <GeneralTable class="table-bordered table-sm attendance-table" :column-widths="columnWidths">
+      <GeneralTable class="table-sm attendance-table" :column-widths="columnWidths">
         <template #colgroup>
           <colgroup>
           <col v-for="(width, index) in columnWidths" :key="index" :style="{ width: `${width}px` }" />
@@ -312,7 +312,7 @@ onBeforeUnmount(() => {
 
         <template #thead>
           <tr>
-            <th rowspan="2" class="sticky-cell student-column text-start ps-3" scope="col">
+            <th rowspan="2" class="sticky-cell student-column text-center align-content-center ps-3" scope="col">
               {{ t('student') }}
             </th>
 

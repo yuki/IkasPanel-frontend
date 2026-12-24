@@ -162,12 +162,12 @@ onUnmounted(() => { request++ })
         <GeneralTable>
           <template #thead>
             <tr>
-              <th rowspan="2" scope="col" class="text-center">{{ t('notebookLessonDate') }}</th>
-              <th rowspan="2" scope="col" class="text-center">{{ t('notebookLessonHours') }}</th>
+              <th rowspan="2" scope="col" class="text-center align-content-center">{{ t('notebookLessonDate') }}</th>
+              <th rowspan="2" scope="col" class="text-center align-content-center">{{ t('notebookLessonHours') }}</th>
               <th colspan="3" scope="colgroup" class="text-center">{{ t('notebookLessonUnits') }}</th>
-              <th rowspan="2" scope="col" class="text-center">{{ t('notebookLessonPlanned') }}</th>
-              <th rowspan="2" scope="col" class="text-center">{{ t('notebookLessonCompleted') }}</th>
-              <th rowspan="2" scope="col" class="text-center">{{ t('notebookLessonObservations') }}</th>
+              <th rowspan="2" scope="col" class="text-center align-content-center">{{ t('notebookLessonPlanned') }}</th>
+              <th rowspan="2" scope="col" class="text-center align-content-center">{{ t('notebookLessonCompleted') }}</th>
+              <th rowspan="2" scope="col" class="text-center align-content-center">{{ t('notebookLessonObservations') }}</th>
             </tr>
             <tr>
               <th scope="col" class="text-center">{{ t('notebookLessonBlock') }}</th>
