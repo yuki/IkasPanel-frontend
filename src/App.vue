@@ -21,12 +21,12 @@ watch(language, () => {
   <NavBar v-if="auth.user" />
 
   <div class="container-fluid">
-    <div class="row">
+    <div class="row flex-lg-nowrap">
 
       <AdminSidebar v-if="route.path.startsWith('/admin') && auth.user && (auth.isGod() || auth.isAdmin())" />
       <NotebookSidebar v-if="route.matched.some(record => record.name === 'showNotebook') && auth.user" />
 
-      <main id="main" class="container col-lg-10 col-md-12">
+      <main id="main" class="container col-lg col-md-12" style="min-width: 0">
         <div v-if="notebookAccessError" class="alert alert-danger" role="alert">
           {{ t('notebookLoadError') }}
           <button type="button" class="btn btn-link" @click="router.push(notebookAccessError)">{{ t('retry') }}</button>

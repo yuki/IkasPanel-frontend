@@ -12,7 +12,7 @@ const { t } = useLanguage()
 </script>
 
 <template>
-    <div class="sidebar border-end col-2 p-0 bg-body-tertiary">
+    <div class="sidebar border-end p-0 bg-body-tertiary">
         <div class="offcanvas-lg offcanvas-start bg-body-tertiary" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
             <div class="offcanvas-header">
                 <h5 class="offcanvas-title" id="sidebarMenuLabel">Admin - IkasPanel</h5>
@@ -28,7 +28,7 @@ const { t } = useLanguage()
                     <ul class="nav nav-pills flex-column py-3">
                         <li v-for="link in group.links" :key="link.id" class="nav-item px-4">
                             <RouterLink
-                                :class="'nav-link gap-2 d-flex align-items-center ' + ($route.name !== link.route ? 'link-body-emphasis' : '')"
+                                :class="'nav-link gap-4 d-flex align-items-center ' + ($route.name !== link.route ? 'link-body-emphasis' : '')"
                                 :exactActiveClass="'active'"
                                 :to="{ name: link.route }"
                             >
@@ -51,6 +51,9 @@ const { t } = useLanguage()
         align-self: flex-start;
         height: calc(100vh - 4rem);
         overflow-y: auto;
+        flex: 0 0 clamp(240px, 20vw, 280px);
+        width: clamp(240px, 20vw, 280px);
+        min-width: 240px;
     }
 }
 </style>

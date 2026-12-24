@@ -127,9 +127,9 @@ const navLinks: NavLinkGroup[] = [
     <SideBar :groups="navLinks">
         <template #top>
             <div class="border-bottom p-3">
-                <div class="d-flex align-items-center gap-4 justify-content-evenly">
-                    <span for="sidebar-year" class="form-label fs-3 mb-0 ">{{ t('course') }}</span>
-                    <select id="sidebar-year" v-model="selectedYear" class="form-select  w-50"
+                <div class="d-flex flex-wrap align-items-center gap-4 justify-content-between">
+                    <span for="sidebar-year" class="form-label fs-3 mb-0 w-auto">{{ t('course') }}</span>
+                    <select id="sidebar-year" v-model="selectedYear" class="form-select w-auto"
                         :disabled="!yearOptions.length">
                         <option v-for="year in yearOptions" :key="year" :value="year">{{ year }}</option>
                     </select>

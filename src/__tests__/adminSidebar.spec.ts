@@ -48,7 +48,7 @@ describe('sidebar de administración', () => {
     const select = wrapper.find<HTMLSelectElement>('#sidebar-year')
     expect(wrapper.find('span[for="sidebar-year"]').text()).toBe('Curso')
     expect(wrapper.find('span[for="sidebar-year"]').classes()).toContain('fs-3')
-    expect(select.classes()).toContain('w-50')
+    expect(select.classes()).toContain('w-auto')
     expect(select.findAll('option').map((option) => option.text())).toEqual(['2024', '2025', '2026'])
     expect(select.element.value).toBe('2025')
     expect(sessionStorage.getItem('selectedYear')).toBe('2025')
